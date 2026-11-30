@@ -5,8 +5,10 @@ import { SITE } from '../data/site.js'
 import { PROJECTS } from '../data/projects.js'
 import TechMarquee from './TechMarquee.astro'
 
-const ROLES = ['Fullstack Developer', 'Analista de Sistemas', 'Freelancer']
-const card = 'absolute z-20 border shadow-xl backdrop-blur-md bg-white/90 border-zinc-200 dark:bg-zinc-900/90 dark:border-zinc-700'
+// Etiquetas pensadas para el comerciante (sin palabras técnicas)
+const ROLES = ['Desarrollo a medida', 'Buenos Aires', 'Freelance']
+// En el celu las tarjetas van quietas debajo de la foto; desde tablet flotan sobre sus bordes
+const card = 'md:absolute z-20 border shadow-xl backdrop-blur-md bg-white/90 border-zinc-200 dark:bg-zinc-900/90 dark:border-zinc-700'
 ---
 <section id="perfil">
   <div data-reveal class="py-16 md:py-24 border-t bg-white border-zinc-100 dark:bg-zinc-950 dark:border-zinc-900">
@@ -25,8 +27,8 @@ const card = 'absolute z-20 border shadow-xl backdrop-blur-md bg-white/90 border
           </div>
         </div>
 
-        <div class="order-1 md:order-2 relative flex justify-center">
-          <div class="relative w-full max-w-[15rem] md:max-w-sm aspect-[4/5] clip-cyborg group shadow-2xl">
+        <div class="order-1 md:order-2 flex flex-col items-center md:block md:relative">
+          <div class="relative mx-auto w-full max-w-[15rem] md:max-w-sm aspect-[4/5] clip-cyborg group shadow-2xl">
             <div class="absolute inset-0 z-10 mix-blend-overlay transition-opacity duration-700 bg-gradient-to-tr from-green-100/30 to-blue-100/30 opacity-40 dark:from-green-900/40 dark:to-blue-900/40 dark:opacity-60 dark:group-hover:opacity-40"></div>
             <Picture src={perfil} alt={`Foto de ${SITE.name}`} formats={["avif", "webp"]} widths={[384, 768]} sizes="(min-width: 768px) 384px, 240px" class="w-full h-full object-cover human-tech-filter transition-transform duration-1000 group-hover:scale-105" pictureAttributes={{ class: "contents" }} />
             <div class="absolute inset-0 border-2 opacity-30 pointer-events-none z-20 clip-cyborg border-black dark:border-white dark:shadow-[inset_0_0_80px_rgba(34,197,94,0.3)]"></div>
@@ -35,17 +37,17 @@ const card = 'absolute z-20 border shadow-xl backdrop-blur-md bg-white/90 border
           </div>
           <div aria-hidden="true" class="hidden lg:block absolute -z-10 top-6 right-0 w-full h-full border-2 border-dashed rounded-[3rem] opacity-10 border-zinc-400 dark:border-green-500"></div>
 
-          <div class={`${card} -bottom-4 left-0 md:-left-6 px-4 py-3 rounded-2xl`} data-parallax="-0.06">
-            <p class="text-xs font-bold uppercase tracking-[0.2em] mb-1 text-zinc-500 dark:text-zinc-400">Stack principal</p>
-            <p class="font-display text-sm font-bold text-black dark:text-white">React · Astro · Firebase · n8n</p>
-            <div class="flex items-center gap-1.5 mt-2">
-              <span class="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span>
-              <span class="text-xs font-medium text-zinc-500 dark:text-zinc-400">Disponible para proyectos</span>
+          <div class="mt-5 flex flex-wrap justify-center gap-3 md:contents">
+            <div class={`${card} md:-bottom-4 md:-left-6 px-4 py-3 rounded-2xl`} data-parallax="-0.06">
+              <p class="flex items-center gap-2 text-sm font-semibold text-black dark:text-white">
+                <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse" aria-hidden="true"></span>Disponible para proyectos
+              </p>
+              <p class="text-xs mt-1 text-zinc-500 dark:text-zinc-400">Tiendas · Sistemas · Automatización</p>
             </div>
-          </div>
-          <div class={`${card} -top-3 right-0 md:-right-4 px-4 py-2.5 rounded-xl`} data-parallax="0.04">
-            <p class="text-xs font-bold uppercase tracking-widest mb-0.5 text-zinc-500 dark:text-zinc-400">Proyectos</p>
-            <p class="font-display text-xl font-bold text-black dark:text-white">{PROJECTS.length}+</p>
+            <div class={`${card} md:-top-3 md:-right-4 px-4 py-2.5 rounded-xl`} data-parallax="0.04">
+              <p class="text-xs font-bold uppercase tracking-widest mb-0.5 text-zinc-500 dark:text-zinc-400">Proyectos</p>
+              <p class="font-display text-xl font-bold text-black dark:text-white">{PROJECTS.length}+</p>
+            </div>
           </div>
         </div>
       </div>
@@ -55,16 +57,25 @@ const card = 'absolute z-20 border shadow-xl backdrop-blur-md bg-white/90 border
 </section>
 
 <script>
-  // Las tarjetas flotantes se desplazan un poco al hacer scroll
+  // Desde tablet, las tarjetas flotantes se mueven un poco al hacer scroll.
+  // El movimiento se mide desde el centro de la foto, así nunca se alejan mucho de su lugar ni la tapan.
+  // En el celu quedan quietas (van debajo de la foto) y con "reducir movimiento" no se mueven.
   const items = [...document.querySelectorAll<HTMLElement>('[data-parallax]')]
-  if (items.length && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const wide = window.matchMedia('(min-width: 768px)')
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)')
+  const box = document.querySelector<HTMLElement>('#perfil .clip-cyborg')
+  if (items.length && box) {
     let ticking = false
     const update = () => {
-      const y = window.scrollY
-      for (const el of items) el.style.transform = `translateY(${y * Number(el.dataset.parallax)}px)`
       ticking = false
+      const on = wide.matches && !still.matches
+      const r = box.getBoundingClientRect()
+      const delta = r.top + r.height / 2 - window.innerHeight / 2
+      for (const el of items) el.style.transform = on ? `translateY(${Math.round(delta * Number(el.dataset.parallax))}px)` : ''
     }
-    window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update) } }, { passive: true })
+    const request = () => { if (!ticking) { ticking = true; requestAnimationFrame(update) } }
+    window.addEventListener('scroll', request, { passive: true })
+    window.addEventListener('resize', request)
     update()
   }
 </script>
