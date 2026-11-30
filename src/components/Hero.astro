@@ -1,23 +1,23 @@
 ---
 import { ChevronDown } from '@lucide/astro'
 ---
-<header id="hero" class="relative w-full h-screen flex items-center justify-center overflow-hidden bg-black">
+<header id="hero" class="relative w-full min-h-[100svh] flex items-center justify-center overflow-hidden bg-black">
   <!-- El patrón se calcula en baja resolución y el navegador lo agranda;
        la trama de puntos y la viñeta son CSS (no cuestan nada por cuadro). -->
   <canvas id="silk" class="absolute inset-0 w-full h-full" aria-hidden="true"></canvas>
   <div class="silk-dots absolute inset-0" aria-hidden="true"></div>
   <div class="absolute inset-0 bg-[radial-gradient(circle_farthest-side,rgba(0,0,0,0.1),rgba(0,0,0,0.4))]" aria-hidden="true"></div>
   <div class="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/60"></div>
-  <div class="relative z-10 container mx-auto px-4 text-center max-w-4xl">
-    <h1 class="hero-in [animation-delay:150ms] font-display text-5xl sm:text-6xl md:text-8xl font-bold leading-none mb-6 tracking-tight text-white">
+  <div class="relative z-10 container mx-auto px-6 py-28 text-center max-w-3xl">
+    <h1 class="hero-in [animation-delay:100ms] font-display text-hero font-bold mb-5 tracking-tight text-white">
       Sistemas que<br /><span class="text-accent">funcionan 24/7.</span>
     </h1>
-    <p class="hero-in [animation-delay:300ms] shine-text font-serif italic text-[1.1rem] max-w-lg mx-auto leading-relaxed">
-      Fullstack &amp; analista de sistemas — e-commerce, gestión y automatización IA para negocios que quieren crecer y mejorar sus resultados.
+    <p class="hero-in [animation-delay:200ms] shine-text font-serif italic text-lead max-w-xl mx-auto">
+      Tiendas online, sistemas de gestión y automatizaciones para comercios que quieren vender más y trabajar menos.
     </p>
   </div>
-  <a href="#work" aria-label="Bajar" class="absolute bottom-10 left-1/2 -translate-x-1/2 animate-bounce text-zinc-500">
-    <ChevronDown size={32} />
+  <a href="#work" aria-label="Bajar" class="hidden md:block absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce text-zinc-500">
+    <ChevronDown size={28} />
   </a>
 </header>
 

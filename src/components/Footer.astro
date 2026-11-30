@@ -1,11 +1,13 @@
 ---
 import { SITE } from '../data/site.js'
+const link = 'hover:text-accent transition-colors'
 ---
-<footer class="border-t py-6 mb-16 md:mb-0 border-zinc-200 bg-white text-zinc-500 dark:border-zinc-900 dark:bg-zinc-950 dark:text-zinc-400">
-  <div class="container mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-8">
-    <div class="flex items-center gap-3">
-      <span class="font-display font-bold tracking-tighter text-lg">{SITE.short}</span>
-      <span class="text-xs uppercase tracking-[0.3em] font-medium">&mdash; {new Date().getFullYear()}</span>
-    </div>
+<footer class="border-t py-8 mb-16 md:mb-0 border-zinc-200 bg-white text-zinc-500 dark:border-zinc-900 dark:bg-zinc-950 dark:text-zinc-400">
+  <div class="container mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-4 text-sm">
+    <p><span class="font-display font-bold text-zinc-950 dark:text-white">{SITE.name}</span> &middot; Buenos Aires &middot; {new Date().getFullYear()}</p>
+    <nav class="flex flex-wrap justify-center gap-x-6 gap-y-2" aria-label="Pie de página">
+      <a href="/#proyectos" class={link}>Proyectos</a>
+      <a href="/#contacto" class={link}>Contacto</a>
+    </nav>
   </div>
 </footer>

@@ -1,26 +1,186 @@
 ---
+// "¿Qué necesita tu negocio?": el comerciante se reconoce en su problema, sin palabras técnicas.
+// - La primera tarjeta arranca destacada; al pasar el mouse por otra, el destaque pasa a esa.
+// - "Esto necesito" lleva al formulario con la necesidad cargada. "Más info" abre la página del servicio.
+// Todo en verde (el mismo del "24/7" de la portada). Estilos de las tarjetas: <style> al final.
 import VectorBg from './VectorBg.astro'
 import ServiceIcon from './ServiceIcon.astro'
 import { SERVICES } from '../data/services.js'
+
+// En esta sección la tarjeta de mensajes lleva ícono de chat
+const ICON = { automation: 'chat' }
+
+const STEPS = [
+  { n: 1, title: 'Charlamos', desc: 'Me contás cómo trabajás hoy y a dónde querés llegar.' },
+  { n: 2, title: 'Te propongo', desc: 'Algo simple para arrancar o algo completo, según tu momento.' },
+  { n: 3, title: 'Lo construimos y te acompaño', desc: 'Lo dejamos funcionando y no te quedás solo.' },
+]
 ---
-<section id="work" data-reveal class="relative py-28 border-t overflow-hidden border-zinc-100 bg-zinc-50 dark:border-zinc-900 dark:bg-zinc-900/40">
+<section id="work" data-reveal class="relative py-16 md:py-24 border-t overflow-hidden border-zinc-100 bg-zinc-50 dark:border-zinc-900 dark:bg-[#080808]">
   <VectorBg uid="work" />
   <div class="relative z-10 container mx-auto px-6">
-    <div class="mb-20 max-w-2xl">
-      <h2 class="font-display text-3xl md:text-5xl font-bold mb-4 text-black dark:text-white">Áreas de trabajo</h2>
-      <p class="text-xl font-light text-zinc-600 dark:text-zinc-400">Soluciones digitales de punta a punta — desde diseño visual hasta automatización total del negocio.</p>
-    </div>
-    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
-      {SERVICES.map((s) => (
-        <a href={`/services/${s.slug}`}
-          class="block p-7 border rounded-2xl transition-all hover:border-green-500/30 hover:scale-[1.02] bg-white border-zinc-200 shadow-sm dark:bg-zinc-900 dark:border-zinc-800 dark:shadow-none">
-          <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-6 border bg-zinc-50 text-black border-zinc-200 dark:bg-zinc-800 dark:text-white dark:border-zinc-700">
-            <ServiceIcon name={s.icon} />
+    <header class="mb-8 md:mb-12 max-w-3xl">
+      <span class="block w-12 h-0.5 rounded-full bg-accent mb-5" aria-hidden="true"></span>
+      <h2 class="font-display text-section font-bold mb-3 text-black dark:text-white">
+        ¿Qué necesita tu <span class="text-accent">negocio?</span>
+      </h2>
+      <p class="text-lead text-zinc-600 dark:text-zinc-400">Elegí lo que más se parece a tu situación. Si no estás seguro, contame y lo vemos juntos.</p>
+    </header>
+
+    <ul class="needs grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-5">
+      {SERVICES.map((s, i) => (
+        <li class:list={['need', i === 0 && 'is-default']}>
+          <span class="absolute top-4 right-5 text-xs font-mono tabular-nums text-zinc-400 dark:text-zinc-600" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+          <div class="flex items-center gap-3.5 mb-3 sm:mb-4 pr-6">
+            <span class="need-icon">
+              <ServiceIcon name={ICON[s.slug] ?? s.icon} size={22} />
+            </span>
+            <h3 class="font-display text-lg font-bold leading-snug text-black dark:text-white">“{s.need}”</h3>
           </div>
-          <h3 class="font-display text-lg font-bold mb-2 text-black dark:text-white">{s.name}</h3>
-          <p class="text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">{s.areaDesc}</p>
-        </a>
+          <p class="text-base leading-relaxed mb-4 text-zinc-600 dark:text-zinc-400">{s.offer}</p>
+          <p class="need-example hidden sm:block text-sm mb-6 text-zinc-500">
+            <span class="font-medium text-zinc-700 dark:text-zinc-300">Ejemplo:</span> {s.example}
+          </p>
+          <div class="mt-auto flex items-center justify-between gap-4">
+            <button type="button" data-need={s.need} class="need-btn">
+              Esto necesito <span aria-hidden="true" class="need-arrow">→</span>
+            </button>
+            <a href={`/services/${s.slug}`} class="hidden sm:inline text-sm text-zinc-500 underline underline-offset-4 decoration-zinc-300 transition-colors hover:text-black hover:decoration-accent dark:text-zinc-400 dark:decoration-zinc-700 dark:hover:text-white">Más info</a>
+          </div>
+        </li>
       ))}
+    </ul>
+
+    <div class="mt-12 md:mt-16">
+      <div class="flex items-center gap-5 mb-6 md:mb-8">
+        <h3 class="shrink-0 text-xs font-bold uppercase tracking-[0.3em] text-zinc-500 dark:text-zinc-400">Cómo trabajo</h3>
+        <span class="flex-1 h-px bg-gradient-to-r from-accent/50 via-zinc-300 to-transparent dark:via-zinc-800" aria-hidden="true"></span>
+      </div>
+      <ol class="steps grid grid-cols-1 md:grid-cols-3 gap-5 md:gap-8">
+        {STEPS.map((st, i) => (
+          <li class="step flex gap-4">
+            <span class="step-num w-10 h-10 shrink-0 rounded-full flex items-center justify-center text-sm font-bold border-2 border-accent text-green-700 dark:text-accent">{st.n}</span>
+            <div class="flex-1 min-w-0 pt-1.5">
+              <div class="flex items-center gap-4">
+                <p class="font-semibold text-black dark:text-white"><span class="step-title">{st.title}</span></p>
+                {i < STEPS.length - 1 && <span class="step-line hidden md:block flex-1 h-px bg-zinc-300 dark:bg-zinc-800" aria-hidden="true"></span>}
+              </div>
+              <p class="text-sm leading-relaxed mt-1 text-zinc-600 dark:text-zinc-400">{st.desc}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
     </div>
   </div>
 </section>
+
+<style>
+  /* ── Tarjeta: reposo ── */
+  .need {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 1.25rem;
+    border-radius: 1.25rem;
+    border: 1px solid #e4e4e7;
+    background: #fff;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+    transition: border-color 300ms ease, box-shadow 300ms ease, background-color 300ms ease;
+  }
+  @media (min-width: 768px) { .need { padding: 1.5rem; } }
+  :global(.dark) .need { background: #0e0e0f; border-color: #252525; box-shadow: none; }
+
+  .need-icon {
+    display: inline-flex; align-items: center; justify-content: center;
+    flex-shrink: 0; width: 2.75rem; height: 2.75rem; border-radius: 0.875rem;
+    color: #16a34a; background: rgb(34 197 94 / 0.08); border: 1px solid rgb(34 197 94 / 0.18);
+    transition: background-color 300ms ease, color 300ms ease, border-color 300ms ease;
+  }
+  :global(.dark) .need-icon { color: rgb(34 197 94 / 0.75); }
+
+  .need-example { border-left: 2px solid rgb(34 197 94 / 0.5); padding-left: 0.75rem; }
+
+  .need-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+    padding: 0.625rem 1.125rem; border-radius: 9999px;
+    font-size: 0.875rem; font-weight: 600;
+    border: 1px solid #d4d4d8; color: #18181b; background: transparent;
+    transition: background-color 300ms ease, color 300ms ease, border-color 300ms ease, box-shadow 300ms ease;
+  }
+  :global(.dark) .need-btn { border-color: #3f3f46; color: #fff; }
+  .need-arrow { transition: transform 300ms ease; }
+  @media (max-width: 639px) { .need-btn { width: 100%; } }
+
+  /* ── Tarjeta activa: la primera por defecto, o la que tiene el mouse / el foco del teclado ── */
+  .need.is-default, .need:hover, .need:focus-within {
+    border-color: rgb(34 197 94 / 0.55);
+    background: linear-gradient(180deg, rgb(34 197 94 / 0.06), transparent 55%), #fff;
+    box-shadow: 0 0 0 1px rgb(34 197 94 / 0.12), 0 12px 32px -12px rgb(34 197 94 / 0.30);
+  }
+  :global(.dark) .need.is-default, :global(.dark) .need:hover, :global(.dark) .need:focus-within {
+    background: linear-gradient(180deg, rgb(34 197 94 / 0.08), transparent 55%), #0e0e0f;
+    box-shadow: 0 0 0 1px rgb(34 197 94 / 0.10), 0 0 36px -10px rgb(34 197 94 / 0.35);
+  }
+  .need.is-default .need-icon, .need:hover .need-icon, .need:focus-within .need-icon {
+    color: #22c55e; background: rgb(34 197 94 / 0.15); border-color: rgb(34 197 94 / 0.35);
+  }
+  .need.is-default .need-btn, .need:hover .need-btn, .need:focus-within .need-btn {
+    background: #22c55e; border-color: #22c55e; color: #052e16;
+    box-shadow: 0 6px 20px -8px rgb(34 197 94 / 0.6);
+  }
+  .need:hover .need-arrow, .need:focus-within .need-arrow { transform: translateX(3px); }
+
+  /* Con mouse sobre otra tarjeta, la primera vuelve a reposo (el destaque se "mueve") */
+  @media (hover: hover) {
+    .needs:has(.need:hover) .need.is-default:not(:hover):not(:focus-within) {
+      border-color: #e4e4e7; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+    }
+    :global(.dark) .needs:has(.need:hover) .need.is-default:not(:hover):not(:focus-within) {
+      border-color: #252525; background: #0e0e0f; box-shadow: none;
+    }
+    .needs:has(.need:hover) .need.is-default:not(:hover):not(:focus-within) .need-icon {
+      color: #16a34a; background: rgb(34 197 94 / 0.08); border-color: rgb(34 197 94 / 0.18);
+    }
+    :global(.dark) .needs:has(.need:hover) .need.is-default:not(:hover):not(:focus-within) .need-icon { color: rgb(34 197 94 / 0.75); }
+    .needs:has(.need:hover) .need.is-default:not(:hover):not(:focus-within) .need-btn {
+      background: transparent; border-color: #d4d4d8; color: #18181b; box-shadow: none;
+    }
+    :global(.dark) .needs:has(.need:hover) .need.is-default:not(:hover):not(:focus-within) .need-btn { border-color: #3f3f46; color: #fff; }
+  }
+
+  /* ── Cómo trabajo: los pasos se encienden de a uno (resaltador + número lleno) ── */
+  .step-num, .step-title, .step-line { transition: background-color 400ms ease, color 400ms ease, box-shadow 400ms ease, background-size 700ms ease; }
+  .step-title {
+    padding: 0 0.15em; margin: 0 -0.15em;
+    background-image: linear-gradient(transparent 58%, rgb(34 197 94 / 0.38) 58%, rgb(34 197 94 / 0.38) 92%, transparent 92%);
+    background-repeat: no-repeat; background-size: 0% 100%;
+    -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  }
+  .step.is-on .step-title { background-size: 100% 100%; }
+  .step.is-on .step-num { background: #22c55e; color: #052e16; box-shadow: 0 0 0 6px rgb(34 197 94 / 0.15); }
+  .step.is-on .step-line { background-color: rgb(34 197 94 / 0.6); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .need, .need-icon, .need-btn, .need-arrow, .step-num, .step-title, .step-line { transition: none; }
+    /* Sin animación: los tres quedan resaltados fijos */
+    .step .step-title { background-size: 100% 100%; }
+  }
+</style>
+
+<script>
+  import { irAlContacto } from '../data/contacto.js'
+  document.querySelectorAll<HTMLButtonElement>('[data-need]').forEach((b) =>
+    b.addEventListener('click', () => irAlContacto(b.dataset.need!)))
+
+  // Cómo trabajo: cuando la lista está en pantalla se enciende 1 → 2 → 3 y vuelve a empezar.
+  // Con "reducir movimiento" no se anima (quedan los tres resaltados por CSS).
+  const steps = [...document.querySelectorAll<HTMLElement>('.steps .step')]
+  if (steps.length && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let i = -1, timer = 0
+    const tick = () => { i = (i + 1) % steps.length; steps.forEach((s, k) => s.classList.toggle('is-on', k === i)) }
+    new IntersectionObserver(([e]) => {
+      clearInterval(timer)
+      if (e.isIntersecting) { tick(); timer = window.setInterval(tick, 2200) }
+    }, { threshold: 0.4 }).observe(steps[0].parentElement!)
+  }
+</script>

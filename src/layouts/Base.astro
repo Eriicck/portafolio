@@ -52,6 +52,8 @@ const ogImage = new URL(SITE.ogImage, Astro.site)
       let theme = null
       try { theme = localStorage.getItem('theme') } catch {}
       root.classList.toggle('dark', theme !== 'light')
+      // Red de seguridad: si el script de animaciones no arranca, se muestra todo igual
+      setTimeout(() => { if (!window.__reveal) root.classList.remove('js') }, 2500)
     })()
   </script>
 </head>
@@ -62,12 +64,14 @@ const ogImage = new URL(SITE.ogImage, Astro.site)
 
   <script>
     // Aparición de los bloques [data-reveal] cuando entran en pantalla
+    ;(window as any).__reveal = true
     const io = new IntersectionObserver((entries) => {
       for (const e of entries) {
         if (e.isIntersecting) { e.target.classList.add('is-visible'); io.unobserve(e.target) }
       }
     }, { threshold: 0.08, rootMargin: '0px 0px 10% 0px' })
-    document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el))
+    // Los de adentro de React (astro-island) los maneja su propio componente
+    document.querySelectorAll('[data-reveal]').forEach((el) => { if (!el.closest('astro-island')) io.observe(el) })
 
     // Botones de cambio de tema
     document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {

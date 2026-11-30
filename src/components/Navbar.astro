@@ -27,14 +27,15 @@ const startsOverHero = Astro.url.pathname === '/'
             <span class="w-1.5 h-1.5 rounded-full mt-1.5 shrink-0" style={`background:${s.accent}`}></span>
             <span>
               <span class="block text-xs font-bold text-zinc-950 dark:text-white">{s.name}</span>
-              <span class="block text-[11px] text-zinc-500 dark:text-zinc-400">{s.menuSub}</span>
+              <span class="block text-xs text-zinc-500 dark:text-zinc-400">{s.menuSub}</span>
             </span>
           </a>
         ))}
       </div>
     </div>
-    <a href="/#perfil" class="text-sm font-medium text-zinc-950 dark:text-white hover:text-accent group-data-over-hero/header:text-white group-data-over-hero/header:hover:text-accent transition-colors">Perfil</a>
-    <a href="/#proyectos" class="text-sm font-medium text-zinc-950 dark:text-white hover:text-accent group-data-over-hero/header:text-white group-data-over-hero/header:hover:text-accent transition-colors">Proyectos</a>
+    <a href="/#perfil" data-spy="perfil" class="nav-spy text-sm font-medium text-zinc-950 dark:text-white hover:text-accent group-data-over-hero/header:text-white group-data-over-hero/header:hover:text-accent transition-colors">Perfil</a>
+    <a href="/#proyectos" data-spy="proyectos" class="nav-spy text-sm font-medium text-zinc-950 dark:text-white hover:text-accent group-data-over-hero/header:text-white group-data-over-hero/header:hover:text-accent transition-colors">Proyectos</a>
+    <a href="/#contacto" data-spy="contacto" class="nav-spy text-sm font-medium text-zinc-950 dark:text-white hover:text-accent group-data-over-hero/header:text-white group-data-over-hero/header:hover:text-accent transition-colors">Contacto</a>
     <button type="button" data-theme-toggle aria-label="Cambiar tema"
       class="w-9 h-9 rounded-full flex items-center justify-center transition-transform hover:scale-110 bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-yellow-400">
       <Sun size={15} class="hidden dark:block" />
@@ -53,18 +54,18 @@ const startsOverHero = Astro.url.pathname === '/'
 <nav aria-label="Principal (celular)"
   class="fixed bottom-0 inset-x-0 z-50 flex md:hidden items-center justify-around h-16 border-t border-black/10 dark:border-white/5 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-lg text-zinc-500 dark:text-zinc-400">
   <button type="button" data-mobile-services aria-expanded="false" aria-controls="mobile-services" class="flex flex-col items-center gap-1">
-    <Briefcase size={20} stroke-width={1.5} /><span class="text-[11px] font-medium">Servicios</span>
+    <Briefcase size={20} stroke-width={1.5} /><span class="text-xs font-medium">Servicios</span>
   </button>
-  <a href="/#perfil" class="flex flex-col items-center gap-1">
-    <User size={20} stroke-width={1.5} /><span class="text-[11px] font-medium">Perfil</span>
+  <a href="/#perfil" data-spy="perfil" class="flex flex-col items-center gap-1 data-active:text-accent">
+    <User size={20} stroke-width={1.5} /><span class="text-xs font-medium">Perfil</span>
   </a>
-  <a href="/#proyectos" class="flex flex-col items-center gap-1">
-    <Layers size={20} stroke-width={1.5} /><span class="text-[11px] font-medium">Catálogo</span>
+  <a href="/#proyectos" data-spy="proyectos" class="flex flex-col items-center gap-1 data-active:text-accent">
+    <Layers size={20} stroke-width={1.5} /><span class="text-xs font-medium">Catálogo</span>
   </a>
   <button type="button" data-theme-toggle class="flex flex-col items-center gap-1 dark:text-yellow-400">
     <Sun size={20} stroke-width={1.5} class="hidden dark:block" />
     <Moon size={20} stroke-width={1.5} class="dark:hidden" />
-    <span class="text-[11px] font-medium"><span class="hidden dark:inline">Claro</span><span class="dark:hidden">Oscuro</span></span>
+    <span class="text-xs font-medium"><span class="hidden dark:inline">Claro</span><span class="dark:hidden">Oscuro</span></span>
   </button>
 </nav>
 
@@ -100,6 +101,26 @@ const startsOverHero = Astro.url.pathname === '/'
   }
   window.addEventListener('scroll', onScroll, { passive: true })
   onScroll()
+
+  // Sección que se está mirando: se marca en el menú (raya verde en PC, color verde en el celu)
+  const spies = document.querySelectorAll<HTMLElement>('[data-spy]')
+  const seen = new Map<string, boolean>()
+  const markActive = () => {
+    const current = ['contacto', 'proyectos', 'perfil'].find((id) => seen.get(id)) ?? ''
+    spies.forEach((a) => {
+      const on = a.dataset.spy === current
+      a.toggleAttribute('data-active', on)
+      if (on) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current')
+    })
+  }
+  const spyObs = new IntersectionObserver((entries) => {
+    for (const e of entries) seen.set(e.target.id, e.isIntersecting)
+    markActive()
+  }, { rootMargin: '-45% 0px -45% 0px' })
+  for (const id of ['perfil', 'proyectos', 'contacto']) {
+    const el = document.getElementById(id)
+    if (el) spyObs.observe(el)
+  }
 
   // Menú desplegable de Servicios (escritorio)
   const dd = document.querySelector<HTMLElement>('[data-dropdown]')!

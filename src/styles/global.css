@@ -14,6 +14,12 @@
   --color-accent: #22c55e;
 }
 
+/* ── Escala de títulos: crecen con la pantalla pero tienen tope (todo en rem) ── */
+@utility text-hero    { font-size: clamp(2.25rem, 1.5rem + 3vw, 3.5rem); line-height: 1.05; }  /* 36 → 56 px */
+@utility text-section { font-size: clamp(1.75rem, 1.35rem + 1.5vw, 2.5rem); line-height: 1.15; } /* 28 → 40 px */
+@utility text-contact { font-size: clamp(2rem, 1.5rem + 1.8vw, 2.75rem); line-height: 1.05; } /* 32 → 44 px */
+@utility text-lead    { font-size: clamp(1rem, 0.95rem + 0.25vw, 1.125rem); line-height: 1.6; }   /* 16 → 18 px */
+
 html { scroll-behavior: smooth; }
 html:not(.dark) { color-scheme: light; }
 html.dark { color-scheme: dark; }
@@ -23,7 +29,6 @@ body {
   font-family: var(--font-sans);
   background: #f8f8f8;
   color: #09090b;
-  overflow-x: hidden;
 }
 .dark body { background: #09090b; color: #fff; }
 
@@ -37,22 +42,25 @@ body {
 /* Las secciones con id quedan por debajo de la barra fija al navegar con anclas */
 section[id], header[id] { scroll-margin-top: 4rem; }
 
+/* Lo que se arrastra en el celu nunca empuja la página de costado */
+html, body { overflow-x: clip; }
+
 /* ── Aparición al hacer scroll ([data-reveal]) ──
    Solo se oculta si hay JavaScript (clase .js en <html>), así sin JS el contenido se ve igual. */
 .js [data-reveal] {
   opacity: 0;
-  transform: translateY(2rem);
-  transition: opacity 0.7s ease-out, transform 0.7s ease-out;
+  transform: translateY(0.75rem);
+  transition: opacity 0.45s ease-out, transform 0.45s ease-out;
   transition-delay: var(--reveal-delay, 0ms);
 }
 .js [data-reveal].is-visible { opacity: 1; transform: none; }
 
 /* Entrada del hero */
 @keyframes revealUp {
-  from { opacity: 0; transform: translateY(1.5rem); }
+  from { opacity: 0; transform: translateY(0.75rem); }
   to   { opacity: 1; transform: translateY(0); }
 }
-.hero-in { animation: revealUp 0.7s ease-out both; }
+.hero-in { animation: revealUp 0.5s ease-out both; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -74,36 +82,6 @@ section[id], header[id] { scroll-margin-top: 4rem; }
 .ticker-item { transition: transform 0.25s ease; }
 .ticker-item:hover { transform: scale(1.2); }
 .dark .logo-invert { filter: invert(1); }
-
-/* Tarjetas que se dan vuelta */
-.flip-card { perspective: 1500px; }
-.flip-inner {
-  position: relative; width: 100%; height: 100%;
-  transform-style: preserve-3d;
-  transition: transform 0.7s cubic-bezier(0.4,0,0.2,1);
-}
-@media (hover: hover) {
-  .flip-card:hover .flip-inner,
-  .flip-card:focus-visible .flip-inner { transform: rotateY(180deg); }
-}
-.flip-front, .flip-back {
-  position: absolute; inset: 0;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-  border-radius: 1rem; overflow: hidden;
-}
-.flip-back { transform: rotateY(180deg); }
-
-/* Fondo de la sección de contacto */
-.parallax-contact {
-  background-image: url('https://images.unsplash.com/photo-1522071820081-009f0129c71c?q=60&w=1600&auto=format&fit=crop');
-  background-size: cover;
-  background-position: center;
-  background-attachment: fixed;
-}
-@media (max-width: 768px) {
-  .parallax-contact { background-attachment: scroll; }
-}
 
 /* Brillo que recorre el texto del hero */
 @keyframes shineSweep {
@@ -127,6 +105,79 @@ section[id], header[id] { scroll-margin-top: 4rem; }
   animation: shineSweep 6s linear infinite;
 }
 
+/* Menú de PC: raya verde debajo de la sección que se está mirando */
+.nav-spy { position: relative; }
+.nav-spy::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: -1.3rem; height: 2px; border-radius: 2px;
+  background: #22c55e; transform: scaleX(0); transition: transform 300ms ease;
+}
+.nav-spy[data-active] { color: #fff; }
+html:not(.dark) .site-header[data-scrolled] .nav-spy[data-active] { color: #09090b; }
+.nav-spy[data-active]::after { transform: scaleX(1); }
+@media (prefers-reduced-motion: reduce) { .nav-spy::after { transition: none; } }
+
 /* Barra superior: se esconde al bajar y aparece al subir (lo maneja Navbar.astro) */
 .site-header { transition: transform 0.5s, background-color 0.5s, border-color 0.5s; }
 .site-header.is-hidden { transform: translateY(-100%); }
+
+/* ── Formulario de contacto (ContactForm.jsx / CountrySelect.jsx) ── */
+/* En la capa "components": las clases de Tailwind de cada elemento (flex, anchos) mandan sobre esto */
+@layer components {
+  .cf-field {
+    display: block;
+    width: 100%;
+    /* Alto según la pantalla: 44 px en pantallas bajas, hasta 50 px en altas */
+    min-height: clamp(2.75rem, 6svh, 3.125rem);
+    padding: 0.55rem 1rem;
+    border-radius: 0.875rem;
+    border: 1px solid #d4d4d8;
+    background: #fff;
+    color: #09090b;
+    font-size: 1rem;
+    outline: none;
+    transition: border-color 250ms ease, box-shadow 250ms ease, background-color 250ms ease;
+  }
+  .cf-field::placeholder { color: #a1a1aa; }
+  .cf-field:hover { border-color: #a1a1aa; }
+  .cf-field:focus, .cf-field:focus-visible, .cf-field[aria-expanded="true"] {
+    border-color: #22c55e;
+    box-shadow: 0 0 0 4px rgb(34 197 94 / 0.15);
+  }
+  /* Separación entre campos: más apretada en pantallas bajas */
+  .cf-form { display: flex; flex-direction: column; gap: clamp(0.875rem, 2.2svh, 1.25rem); }
+  .cf-area { border-radius: 1rem; min-height: clamp(5.5rem, 14svh, 7rem); }
+  .dark .cf-field { background: #050505; border-color: #252525; color: #fff; }
+  .dark .cf-field::placeholder { color: #71717a; }
+  .dark .cf-field:hover { border-color: #3f3f46; }
+  .dark .cf-field:focus, .dark .cf-field:focus-visible, .dark .cf-field[aria-expanded="true"] {
+    border-color: rgb(34 197 94 / 0.7);
+    box-shadow: 0 0 0 4px rgb(34 197 94 / 0.12);
+  }
+
+  .cf-submit {
+    width: 100%;
+    min-height: clamp(2.875rem, 6.5svh, 3.25rem);
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.625rem;
+    border-radius: 9999px;
+    background: #22c55e;
+    color: #052e16;
+    font-weight: 700;
+    font-size: 1rem;
+    box-shadow: 0 10px 30px -10px rgb(34 197 94 / 0.55);
+    transition: background-color 250ms ease, box-shadow 250ms ease, transform 250ms ease;
+  }
+  .cf-submit:hover { background: #2fd567; box-shadow: 0 14px 36px -10px rgb(34 197 94 / 0.7); }
+  .cf-submit:active { transform: translateY(1px); }
+  .cf-submit:focus-visible { outline: 2px solid #22c55e; outline-offset: 3px; }
+  .cf-submit:disabled { opacity: 0.6; cursor: progress; }
+}
+
+/* Campo con error (ej. país sin elegir): el rojo gana incluso con el foco */
+.cf-field.cf-invalid, .cf-field.cf-invalid:focus,
+.dark .cf-field.cf-invalid, .dark .cf-field.cf-invalid:focus {
+  border-color: #ef4444; box-shadow: 0 0 0 4px rgb(239 68 68 / 0.15);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cf-field, .cf-submit { transition: none; }
+}

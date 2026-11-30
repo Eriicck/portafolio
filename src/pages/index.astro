@@ -3,7 +3,6 @@ import Base from '../layouts/Base.astro'
 import Hero from '../components/Hero.astro'
 import Areas from '../components/Areas.astro'
 import Profile from '../components/Profile.astro'
-import TechMarquee from '../components/TechMarquee.astro'
 import Projects from '../components/Projects.jsx'
 import Contact from '../components/Contact.astro'
 import { SITE } from '../data/site.js'
@@ -44,8 +43,7 @@ const schema = {
     <Hero />
     <Areas />
     <Profile />
-    <TechMarquee />
-    <section id="proyectos" class="py-32 border-t bg-zinc-50 border-zinc-100 dark:bg-zinc-950 dark:border-zinc-900">
+    <section id="proyectos" class="py-16 md:py-24 border-t bg-zinc-50 border-zinc-100 dark:bg-zinc-950 dark:border-zinc-900">
       <div class="container mx-auto px-6">
         <Projects client:visible />
       </div>

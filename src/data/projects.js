@@ -1,6 +1,11 @@
 // Proyectos del catálogo. Para sumar uno nuevo, agregá un objeto a la lista.
 // `cat` tiene que ser uno de los `id` de CATEGORIES.
-// `img`: captura guardada en public/proyectos/ (ej. '/proyectos/glam.jpg').
+// `img`: captura guardada en public/proyectos/ (ej. '/proyectos/glam.jpg'). Sin `img` se muestra un ícono.
+// `url`: demo pública → botón "Ver demo".
+// `video`: video explicativo guardado en public/videos/ (ej. '/videos/jm-pos.mp4') → botón "Ver video".
+// `privado: true`: sistema con usuario y contraseña. Sin video, muestra "Demo privada".
+// "Quiero algo así" siempre aparece: lleva al formulario con el nombre del proyecto cargado.
+// `oculto: true`: no se muestra (ej. en desarrollo). Reaparece solo cuando tenga `url` o `video`.
 
 export const CATEGORIES = [
   { id: 'all',        label: 'Todos' },
@@ -11,7 +16,7 @@ export const CATEGORIES = [
 ]
 
 // El orden de la lista es el orden en que se muestran (los primeros, arriba).
-export const PROJECTS = [
+const TODOS = [
   {
     id: 14, title: 'JM Distribuidora — Tienda Web', cat: 'ecommerce', status: 'E-commerce',
     url: 'https://distribuidora-jm.com', img: '/proyectos/jm-web.jpg',
@@ -21,20 +26,68 @@ export const PROJECTS = [
     tags: ['Mayorista', 'WhatsApp', 'PWA', 'SEO'],
   },
   {
-    id: 15, title: 'Sistema JM — POS', cat: 'systems', status: 'SaaS',
-    url: 'https://sistema.distribuidora-jm.com', img: '/proyectos/jm-pos.jpg',
-    desc: 'Punto de venta y gestión para distribuidora con varios locales.',
-    details: 'Sistema interno en producción para una distribuidora mayorista con depósito y 4 locales: ventas, caja y cierres, stock por sucursal con presentaciones (bulto/docena), transferencias entre locales, cuentas corrientes, tesorería, proveedores y escáner de códigos con la cámara del celular. Permisos por rol.',
+    id: 15, title: 'Sistema JM — Ventas y gestión', cat: 'systems', status: 'En producción',
+    url: '', privado: true, video: '', img: '/proyectos/jm-pos.jpg',
+    desc: 'Sistema de ventas para una distribuidora con depósito y 4 locales.',
+    details: 'En uso todos los días: ventas y caja con cierres, stock por sucursal con presentaciones (bulto/docena), transferencias entre locales, cuentas corrientes, tesorería, proveedores y escáner de códigos con la cámara del celular. Los pedidos de la tienda web entran directo a la caja de cada local: se cobran con un clic, se imprimen en ticket o A4 y se comparten con un link con fotos. Permisos por rol.',
     stack: 'React + Vite + Tailwind. Backend Node/Express con PostgreSQL en servidor propio (VPS).',
-    tags: ['POS', 'Stock', 'Multi-sucursal', 'PostgreSQL'],
+    tags: ['POS', 'Stock', 'Multi-sucursal', 'Pedidos web'],
   },
   {
-    id: 16, title: 'JM — Pedidos Web', cat: 'systems', status: 'Integración',
-    url: '', img: '/proyectos/jm-pedidos.jpg',
-    desc: 'Los pedidos de la tienda llegan directo a la caja de cada local.',
-    details: 'Integración entre la tienda web y el POS: cada pedido online entra a la caja del local que corresponde con sus productos y fotos. Desde ahí se carga en la venta con un clic, se imprime en ticket o A4, se comparte por WhatsApp con un link de "ver pedido con fotos", o se marca como vendido aparte o cancelado.',
-    stack: 'Mismo backend Node/Express + PostgreSQL que el POS. Impresión en ticket térmico de 58 mm y PDF.',
-    tags: ['Integración', 'WhatsApp', 'Caja', 'PDF'],
+    id: 8, title: 'COT — Turnos Médicos', cat: 'systems', status: 'SaaS',
+    url: 'https://consultorios-c770d.web.app', img: '/proyectos/cot.jpg',
+    desc: 'Turnos online + panel interno para consultorio médico.',
+    details: 'Web de turnos en 3 pasos (profesional y cobertura, día y horario, datos) con link para cancelar o cambiar el turno. Panel interno tipo CRM: agenda del día, calendario semana/mes, recordatorios por WhatsApp, ficha del paciente con historia clínica y descargas a Excel/PDF. App instalable (PWA) y modo oscuro.',
+    stack: 'Astro + React + TypeScript + Firebase. Reglas de seguridad por rol con pruebas automáticas y publicación continua con GitHub Actions.',
+    tags: ['Salud', 'Turnos', 'CRM', 'PWA'],
+  },
+  {
+    id: 17, title: 'Libersoft', cat: 'systems', status: 'SaaS',
+    url: '', privado: true, video: '', img: '',
+    desc: 'Sistema de gestión para comercios, listo para varias empresas.',
+    details: 'Caja, ventas, stock multi-sucursal, depósito, transferencias, proveedores, clientes y cuentas corrientes, gastos, presupuestos, remitos, reparto, pedidos web, facturación AFIP y asistente con IA. Cada empresa tiene sus datos separados y su propia marca; funciona sin internet en la caja (PWA).',
+    stack: 'React 19 + Vite + Tailwind 4. API Node/Express con PostgreSQL, un esquema por empresa.',
+    tags: ['SaaS', 'Multi-empresa', 'AFIP', 'PWA'],
+  },
+  {
+    id: 18, title: 'Importadora MM — Punto de venta', cat: 'systems', status: 'En desarrollo', oculto: true,
+    url: '', privado: true, video: '', img: '',
+    desc: 'POS para comercio mayorista: venta, stock, caja y proveedores.',
+    details: 'Venta con escáner y cotización, efectivo, transferencia y cuenta corriente con ticket; stock con carga inicial, conteos y ajustes; caja del día con apertura y cierre; compras y pagos a proveedores; usuarios con permisos. Respaldos automáticos verificados y preparado para sumar tienda web.',
+    stack: 'React + Vite (pantallas) y Fastify (servidor) con PostgreSQL. Reglas del negocio con tests automáticos.',
+    tags: ['POS', 'Mayorista', 'Caja', 'Stock'],
+  },
+  {
+    id: 19, title: 'El Reino del Bebé', cat: 'ecommerce', status: 'E-commerce',
+    url: '', img: '/proyectos/reino-bebe.jpg',
+    desc: 'Catálogo con precios y carrito para una tienda de artículos de bebé.',
+    details: 'Catálogo por categorías (cochecitos, cunas, pañales, indumentaria) con una página por producto, cantidades y recomendados. El carrito arma el pedido completo y lo envía al comercio. Sin base de datos: rápido y económico de mantener.',
+    stack: 'Astro. Productos y precios en un solo archivo, editable sin tocar el diseño.',
+    tags: ['Catálogo', 'Carrito', 'Mobile', 'Astro'],
+  },
+  {
+    id: 20, title: 'La Purita — Fábrica de Muzzarella', cat: 'web', status: 'Web',
+    url: '', img: '/proyectos/la-purita.jpg',
+    desc: 'Web para una fábrica de muzzarella de Luján que vende a comercios.',
+    details: 'Todo empuja a hacer el pedido: productos y presentaciones, calidad, usos, zonas de reparto y preguntas frecuentes. Formulario que arma el pedido listo para enviar y botón de contacto siempre visible.',
+    stack: 'Astro + JavaScript liviano. Pensada para cargar rápido en el celular.',
+    tags: ['Alimentos', 'Mayorista', 'Pedidos', 'Astro'],
+  },
+  {
+    id: 11, title: 'Agentes de respuesta automática', cat: 'automation', status: 'IA',
+    url: '', video: '', img: '/proyectos/agentes-ia.webp',
+    desc: 'Un asistente que responde a tus clientes las 24 horas, en tus redes.',
+    details: 'Agentes con IA que contestan consultas, pasan precios y stock, toman pedidos y agendan turnos en WhatsApp, Instagram, Facebook Messenger, Telegram, el chat de tu web o por email. Aprenden con la información de tu negocio y, cuando hace falta, le pasan la conversación a una persona.',
+    stack: 'n8n + modelos de IA (OpenAI / Gemini) entrenados con los datos del negocio.',
+    tags: ['WhatsApp', 'Instagram', 'Messenger', 'Web chat'],
+  },
+  {
+    id: 10, title: 'Automatización de tareas', cat: 'automation', status: 'Automatización',
+    url: '', video: '', img: '/proyectos/n8n.webp',
+    desc: 'Tareas repetitivas que se hacen solas, sin errores.',
+    details: 'Flujos que conectan tus herramientas: cada consulta queda registrada en una planilla o CRM, se envían avisos y seguimientos automáticos, se pasan pedidos al sistema y llegan reportes diarios. Menos tiempo copiando datos y más tiempo vendiendo.',
+    stack: 'n8n + webhooks. Se integra con planillas, email, CRM y sistemas propios.',
+    tags: ['n8n', 'CRM', 'Avisos', 'Reportes'],
   },
   {
     id: 1, title: 'GLAM Cosmetic', cat: 'ecommerce', status: 'E-commerce',
@@ -85,14 +138,6 @@ export const PROJECTS = [
     tags: ['Belleza', 'Landing', 'Turnos', 'Blog'],
   },
   {
-    id: 8, title: 'COT — Turnos Médicos', cat: 'systems', status: 'SaaS',
-    url: 'https://consultorios-c770d.web.app', img: '/proyectos/cot.jpg',
-    desc: 'Turnos online + panel interno para consultorio médico.',
-    details: 'Web de turnos en 3 pasos (profesional y cobertura, día y horario, datos) con link para cancelar o cambiar el turno. Panel interno tipo CRM: agenda del día, calendario semana/mes, recordatorios por WhatsApp, ficha del paciente con historia clínica y descargas a Excel/PDF. App instalable (PWA) y modo oscuro.',
-    stack: 'Astro + React + TypeScript + Firebase. Reglas de seguridad por rol con pruebas automáticas y publicación continua con GitHub Actions.',
-    tags: ['Salud', 'Turnos', 'CRM', 'PWA'],
-  },
-  {
     id: 9, title: 'Óptica — Gestión & Catálogo', cat: 'systems', status: 'Demo',
     url: 'https://opticademo.netlify.app', img: '/proyectos/optica.jpg',
     desc: 'Sistema completo para ópticas con panel admin.',
@@ -101,24 +146,8 @@ export const PROJECTS = [
     tags: ['Óptica', 'Gestión', 'Admin', 'Stock'],
   },
   {
-    id: 10, title: 'Automatización con n8n', cat: 'automation', status: 'Eficiencia',
-    url: '', img: '/proyectos/n8n.webp',
-    desc: 'Flujos que conectan tu negocio y eliminan tareas manuales.',
-    details: 'Diseño e implementación de flujos automatizados: Lead → CRM → WhatsApp → Email → seguimiento automático.',
-    stack: 'n8n + Webhooks. Reducción de tareas manuales operativas en +70%.',
-    tags: ['n8n', 'Webhooks', 'CRM', 'WhatsApp'],
-  },
-  {
-    id: 11, title: 'Agentes IA Autónomos', cat: 'automation', status: 'Innovación',
-    url: '', img: '/proyectos/agentes-ia.webp',
-    desc: 'Asistente inteligente de ventas y soporte 24/7.',
-    details: 'Agentes IA entrenados con datos del negocio para atención al cliente, soporte técnico y ventas automáticas sin intervención humana.',
-    stack: 'GPT-4o + n8n + RAG. Entrenado con datos propios del cliente.',
-    tags: ['LLM', 'RAG', 'GPT-4o', 'n8n'],
-  },
-  {
     id: 12, title: 'GLAM Admin Panel', cat: 'systems', status: 'Admin',
-    url: 'https://glamcosmetic.netlify.app/admin/login', img: '/proyectos/glam-admin.jpg',
+    url: '', privado: true, img: '/proyectos/glam-admin.jpg',
     desc: 'Panel de administración para tienda de cosméticos.',
     details: 'Sistema de login con panel admin completo para gestión de productos, stock, pedidos y ofertas. Acceso seguro con Firebase Auth.',
     stack: 'React + Firebase Auth + Firestore. Carga masiva por Excel, control total de inventario.',
@@ -126,10 +155,13 @@ export const PROJECTS = [
   },
   {
     id: 13, title: 'Comercial David — CRM', cat: 'systems', status: 'SaaS',
-    url: 'https://comercialdavid.netlify.app/login', img: '/proyectos/comercial-david.jpg',
+    url: '', privado: true, img: '/proyectos/comercial-david.jpg',
     desc: 'Sistema de gestión comercial con autenticación.',
     details: 'Plataforma CRM con login seguro, gestión de clientes, pedidos y reportes. Diseñada para equipos comerciales.',
     stack: 'React + Firebase Auth. Panel multiusuario con roles y permisos.',
     tags: ['CRM', 'Auth', 'SaaS', 'Gestión'],
   },
 ]
+
+// Lo que se muestra en el sitio: sin los ocultos (salvo que ya tengan demo o video)
+export const PROJECTS = TODOS.filter((p) => !p.oculto || p.url || p.video)

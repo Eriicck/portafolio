@@ -1,68 +1,146 @@
-import { useState } from 'react'
-import { ArrowRight, CircleCheck } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { ArrowRight, CircleAlert, CircleCheck, Send, X } from 'lucide-react'
+import { CONTACT_EVENT } from '../data/contacto.js'
+import { PAISES } from '../data/paises.js'
+import CountrySelect from './CountrySelect.jsx'
 
 // Claves de EmailJS en .env (PUBLIC_ para que lleguen al navegador; son públicas por diseño)
 const EJS_SERVICE  = import.meta.env.PUBLIC_EJS_SERVICE
 const EJS_TEMPLATE = import.meta.env.PUBLIC_EJS_TEMPLATE
 const EJS_KEY      = import.meta.env.PUBLIC_EJS_KEY
 
-const FIELDS = [
-  { name: 'from_name',  label: 'Tu nombre', type: 'text',  placeholder: 'Juan Pérez',       autoComplete: 'name' },
-  { name: 'from_email', label: 'Tu email',  type: 'email', placeholder: 'juan@ejemplo.com', autoComplete: 'email' },
-]
-const label = 'block text-[11px] font-bold uppercase tracking-[0.2em] mb-3 text-zinc-500 dark:text-zinc-400'
-const input = 'w-full px-0 py-2 bg-transparent border-b-2 outline-none transition-colors duration-300 text-base border-zinc-300 focus:border-black text-black placeholder:text-zinc-400 dark:border-zinc-800 dark:focus:border-green-500 dark:text-white dark:placeholder:text-zinc-500'
+// Estilo de los campos: clase .cf-field en src/styles/global.css
+const label = 'block text-sm font-medium mb-1.5 text-zinc-800 dark:text-white'
+const Req = () => <span className="text-accent" aria-hidden="true"> *</span>
 
-export default function ContactForm({ email }) {
+// El mensaje va a la función de Netlify (netlify/functions/contact.mjs), que lo reenvía en privado.
+// El cliente solo ve "¡Mensaje enviado!": no sabe por dónde llega.
+async function sendPrivate(payload) {
+  const res = await fetch('/api/contact', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  })
+  const out = await res.json().catch(() => ({}))
+  if (!res.ok || !out.ok) throw new Error(out.error || `HTTP ${res.status}`)
+}
+
+// Proyecto o servicio que trae la persona: desde "Quiero algo así" (misma página) o desde ?interes= (otra página)
+function initialRef() {
+  if (typeof window === 'undefined') return ''
+  return window.__contactoRef || new URLSearchParams(window.location.search).get('interes') || ''
+}
+
+export default function ContactForm() {
   // idle | sending | sent | error
   const [status, setStatus] = useState('idle')
+  const [ref, setRef] = useState('')
+  const [pais, setPais] = useState('')   // vacío: el cliente elige su país
+  const [paisError, setPaisError] = useState(false)
+  const noticeRef = useRef(null)
+
+  useEffect(() => {
+    // Se lee después de cargar (no en el primer render) para que coincida con el HTML del servidor
+    setRef(initialRef())
+    const onRef = (e) => { setRef(e.detail || ''); setStatus('idle') }
+    window.addEventListener(CONTACT_EVENT, onRef)
+    return () => window.removeEventListener(CONTACT_EVENT, onRef)
+  }, [])
+
+  const clearRef = () => { setRef(''); window.__contactoRef = '' }
 
   const send = async (e) => {
     e.preventDefault()
-    const data = Object.fromEntries(new FormData(e.currentTarget))
+    const form = e.currentTarget
+    const { website, pais: iso, celular, ...rest } = Object.fromEntries(new FormData(form))
+    const dial = PAISES.find((p) => p.iso === iso)?.dial
+    if (!dial) { setPaisError(true); document.getElementById('pais-btn')?.focus(); return }
+    const data = { ...rest, telefono: `+${dial} ${celular.trim()}` }
     setStatus('sending')
     try {
-      const { default: emailjs } = await import('@emailjs/browser')
-      await emailjs.send(EJS_SERVICE, EJS_TEMPLATE, data, EJS_KEY)
+      await sendPrivate({ ...data, proyecto: ref, website })
+      form.reset(); clearRef(); setPais('')
       setStatus('sent')
     } catch {
-      setStatus('error')
+      // Respaldo: si el envío principal falla (o en local, donde la función no corre), llega por email
+      try {
+        const { default: emailjs } = await import('@emailjs/browser')
+        const head = [`Celular: ${data.telefono}`, ref && `Consulta sobre: ${ref}`].filter(Boolean).join('\n')
+        const message = `${head}\n\n${data.message}`
+        await emailjs.send(EJS_SERVICE, EJS_TEMPLATE, { ...data, message }, EJS_KEY)
+        form.reset(); clearRef(); setPais('')
+        setStatus('sent')
+      } catch {
+        setStatus('error')
+      }
     }
-  }
-
-  if (status === 'sent') {
-    return (
-      <div className="flex flex-col items-center justify-center text-center py-20" role="status">
-        <div className="w-20 h-20 bg-green-500/20 text-green-500 rounded-full flex items-center justify-center mb-8 shadow-[0_0_40px_rgba(34,197,94,0.3)]">
-          <CircleCheck size={40} />
-        </div>
-        <h3 className="font-display text-2xl font-bold mb-3 text-black dark:text-white">¡Mensaje enviado!</h3>
-        <p className="font-light text-zinc-500 dark:text-zinc-400">Te respondo en menos de 24 horas.</p>
-      </div>
-    )
+    // El aviso aparece arriba del botón: lo traemos a la vista por si quedó tapado
+    requestAnimationFrame(() => noticeRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }))
   }
 
   return (
-    <form onSubmit={send} className="space-y-8">
-      {FIELDS.map((f) => (
-        <div key={f.name}>
-          <label htmlFor={f.name} className={label}>{f.label}</label>
-          <input id={f.name} name={f.name} type={f.type} placeholder={f.placeholder} autoComplete={f.autoComplete} required className={input} />
-        </div>
-      ))}
-      <div>
-        <label htmlFor="message" className={label}>¿En qué puedo ayudarte?</label>
-        <textarea id="message" name="message" rows={4} required placeholder="Cuéntame tu proyecto, idea o lo que necesitas..." className={`${input} resize-none`} />
+    <form onSubmit={send} className="cf-form">
+      {/* Campo trampa para robots de spam: invisible para las personas */}
+      <div aria-hidden="true" className="absolute -left-[9999px] w-px h-px overflow-hidden">
+        <label htmlFor="website">No completar</label>
+        <input id="website" name="website" type="text" tabIndex={-1} autoComplete="off" />
       </div>
-      {status === 'error' && (
-        <p className="text-xs text-red-400" role="alert">Algo salió mal. Escríbeme a <a className="underline" href={`mailto:${email}`}>{email}</a></p>
+
+      {ref && (
+        <div className="flex items-center justify-between gap-3 px-4 py-3 rounded-2xl border text-sm bg-green-50 border-green-200 text-green-900 dark:bg-green-500/10 dark:border-green-500/30 dark:text-green-200">
+          <p className="min-w-0">Consulta sobre: <strong>{ref}</strong></p>
+          <button type="button" onClick={clearRef} aria-label="Quitar el tema de la consulta"
+            className="shrink-0 p-1 rounded-md hover:bg-green-500/15"><X size={16} aria-hidden="true" /></button>
+        </div>
       )}
-      <button type="submit" disabled={status === 'sending'}
-        className="w-full py-5 rounded-2xl font-bold text-[11px] tracking-[0.3em] uppercase transition-colors group flex items-center justify-center gap-3 disabled:opacity-50 bg-black text-white hover:bg-zinc-800 dark:bg-white dark:text-black dark:hover:bg-zinc-100">
-        {status === 'sending' ? 'Enviando...' : 'Enviar mensaje'}
-        <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
+
+      <div>
+        <label htmlFor="from_name" className={label}>Tu nombre<Req /></label>
+        <input id="from_name" name="from_name" type="text" placeholder="Juan Pérez" autoComplete="name" required className="cf-field" />
+      </div>
+      <div>
+        <label htmlFor="from_email" className={label}>Tu email<Req /></label>
+        <input id="from_email" name="from_email" type="email" placeholder="juan@ejemplo.com" autoComplete="email" required className="cf-field" />
+      </div>
+      <div>
+        <label htmlFor="celular" className={label}>Tu celular<Req /></label>
+        <div className="flex gap-2.5">
+          <CountrySelect value={pais} onChange={(v) => { setPais(v); setPaisError(false) }} invalid={paisError} className="w-[7.25rem] shrink-0" />
+          <input id="celular" name="celular" type="tel" inputMode="tel" autoComplete="tel-national" required
+            placeholder="11 2345 6789" pattern="[0-9 \-]{6,20}"
+            title="Tu número sin el código de país, solo números (mínimo 6)"
+            className="cf-field flex-1 min-w-0" />
+        </div>
+        {paisError && <p id="pais-error" role="alert" className="mt-1.5 text-sm text-red-600 dark:text-red-400">Elegí tu país para saber el código de tu celular.</p>}
+      </div>
+      <div>
+        <label htmlFor="message" className={label}>¿En qué te puedo ayudar?<Req /></label>
+        <textarea id="message" name="message" rows={3} required
+          placeholder={ref ? 'Contame un poco de tu negocio y lo que necesitás...' : 'Contame tu proyecto, idea o lo que necesitás...'}
+          className="cf-field cf-area resize-none" />
+      </div>
+
+      {/* Aviso dentro de la página: los lectores de pantalla lo anuncian solos */}
+      <div ref={noticeRef} aria-live="polite">
+        {status === 'sent' && (
+          <div role="status" className="flex gap-3 p-4 rounded-2xl border text-sm bg-green-50 border-green-200 text-green-800 dark:bg-green-500/10 dark:border-green-500/30 dark:text-green-300">
+            <CircleCheck size={20} className="shrink-0" aria-hidden="true" />
+            <p><strong>¡Mensaje enviado!</strong> Te respondo a la brevedad.</p>
+          </div>
+        )}
+        {status === 'error' && (
+          <div role="alert" className="flex gap-3 p-4 rounded-2xl border text-sm bg-red-50 border-red-200 text-red-800 dark:bg-red-500/10 dark:border-red-500/30 dark:text-red-300">
+            <CircleAlert size={20} className="shrink-0" aria-hidden="true" />
+            <p><strong>No se pudo enviar.</strong> Revisá tu conexión y probá de nuevo en unos minutos.</p>
+          </div>
+        )}
+      </div>
+
+      <button type="submit" disabled={status === 'sending'} className="cf-submit group">
+        <Send size={18} aria-hidden="true" className="-rotate-12" />
+        {status === 'sending' ? 'Enviando...' : status === 'error' ? 'Reintentar' : 'Enviar mensaje'}
+        <ArrowRight size={18} aria-hidden="true" className="transition-transform group-hover:translate-x-1" />
       </button>
-      <p className="text-center text-[11px] text-zinc-500">Respuesta garantizada en menos de 24 horas.</p>
     </form>
   )
 }
