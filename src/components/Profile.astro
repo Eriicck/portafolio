@@ -7,48 +7,54 @@ import TechMarquee from './TechMarquee.astro'
 
 // Etiquetas pensadas para el comerciante (sin palabras técnicas)
 const ROLES = ['Desarrollo a medida', 'Buenos Aires', 'Freelance']
-// En el celu las tarjetas van quietas debajo de la foto; desde tablet flotan sobre sus bordes
-const card = 'md:absolute z-20 border shadow-xl backdrop-blur-md bg-white/90 border-zinc-200 dark:bg-zinc-900/90 dark:border-zinc-700'
+// Tarjetas flotantes: solo desde tablet (en el celu la misma info va en una línea al lado del nombre)
+const card = 'absolute z-20 border shadow-xl backdrop-blur-md bg-white/90 border-zinc-200 dark:bg-zinc-900/90 dark:border-zinc-700'
 ---
 <section id="perfil">
-  <div data-reveal class="py-16 md:py-24 border-t bg-white border-zinc-100 dark:bg-zinc-950 dark:border-zinc-900">
+  <div data-reveal class="py-12 md:py-24 border-t bg-white border-zinc-100 dark:bg-zinc-950 dark:border-zinc-900">
     <div class="container mx-auto px-6">
-      <div class="grid md:grid-cols-2 gap-12 lg:gap-20 items-center">
-        <div class="order-2 md:order-1">
-          <ul class="flex flex-wrap gap-2 mb-5">
+      <!-- Celu: ficha compacta (foto chica + nombre al lado, texto abajo), todo en una pantalla.
+           Desde tablet: texto a la izquierda y foto grande a la derecha con las tarjetas flotantes. -->
+      <div class="grid grid-cols-[8rem_1fr] gap-x-4 gap-y-5 items-center md:grid-cols-2 md:gap-x-12 lg:gap-x-20 md:gap-y-0 md:content-center">
+        <div class="col-start-1 row-start-1 md:col-start-2 md:row-span-2 md:relative">
+          <div class="relative mx-auto w-full md:max-w-sm aspect-[4/5] clip-cyborg group shadow-2xl">
+            <div class="absolute inset-0 z-10 mix-blend-overlay transition-opacity duration-700 bg-gradient-to-tr from-green-100/30 to-blue-100/30 opacity-40 dark:from-green-900/40 dark:to-blue-900/40 dark:opacity-60 dark:group-hover:opacity-40"></div>
+            <Picture src={perfil} alt={`Foto de ${SITE.name}`} formats={["avif", "webp"]} widths={[384, 768]} sizes="(min-width: 768px) 384px, 128px" class="w-full h-full object-cover human-tech-filter transition-transform duration-1000 group-hover:scale-105" pictureAttributes={{ class: "contents" }} />
+            <div class="absolute inset-0 border-2 opacity-30 pointer-events-none z-20 clip-cyborg border-black dark:border-white dark:shadow-[inset_0_0_80px_rgba(34,197,94,0.3)]"></div>
+            <div class="hidden md:block absolute top-[28%] right-[12%] w-2 h-2 bg-red-500 rounded-full animate-ping z-30 shadow-[0_0_15px_red]"></div>
+            <div class="absolute bottom-[22%] left-[10%] w-1/3 md:w-20 h-1 bg-green-500/80 blur-[2px] z-30 shadow-[0_0_20px_#4ade80]"></div>
+          </div>
+          <div aria-hidden="true" class="hidden lg:block absolute -z-10 top-6 right-0 w-full h-full border-2 border-dashed rounded-[3rem] opacity-10 border-zinc-400 dark:border-green-500"></div>
+
+          <div class={`hidden md:block ${card} -bottom-4 -left-6 px-4 py-3 rounded-2xl`} data-parallax="-0.06">
+            <p class="flex items-center gap-2 text-sm font-semibold text-black dark:text-white">
+              <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse" aria-hidden="true"></span>Disponible para proyectos
+            </p>
+            <p class="text-xs mt-1 text-zinc-500 dark:text-zinc-400">Tiendas · Sistemas · Automatización</p>
+          </div>
+          <div class={`hidden md:block ${card} -top-3 -right-4 px-4 py-2.5 rounded-xl`} data-parallax="0.04">
+            <p class="text-xs font-bold uppercase tracking-widest mb-0.5 text-zinc-500 dark:text-zinc-400">Proyectos</p>
+            <p class="font-display text-xl font-bold text-black dark:text-white">{PROJECTS.length}+</p>
+          </div>
+        </div>
+
+        <div class="col-start-2 row-start-1 md:col-start-1 md:self-end min-w-0">
+          <p class="md:hidden text-xs mb-1.5 text-zinc-500 dark:text-zinc-400">{ROLES.join(' · ')}</p>
+          <ul class="hidden md:flex flex-wrap gap-2 mb-5">
             {ROLES.map((t) => (
               <li class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full border border-zinc-200 text-zinc-500 bg-zinc-50 dark:border-zinc-700 dark:text-zinc-400 dark:bg-zinc-900">{t}</li>
             ))}
           </ul>
-          <h2 class="font-display text-section font-bold mb-5 text-black dark:text-white">{SITE.name}</h2>
-          <div class="text-lead space-y-4 text-zinc-600 dark:text-zinc-400">
-            <p>Desarrollador de software en <span class="font-medium text-black dark:text-white">Buenos Aires</span>. Armo tiendas online, sistemas de gestión y automatizaciones para comercios.</p>
-            <p>Hoy mantengo en producción el sistema de una <span class="text-accent font-semibold">distribuidora mayorista con 4 locales</span>: ventas, stock, caja y pedidos web, todo conectado.</p>
-          </div>
+          <h2 class="font-display text-section font-bold mb-2 md:mb-5 text-black dark:text-white">{SITE.name}</h2>
+          <p class="md:hidden flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
+            <span class="w-2 h-2 shrink-0 rounded-full bg-green-500 animate-pulse" aria-hidden="true"></span>
+            <span>Disponible · <strong class="font-semibold text-black dark:text-white">{PROJECTS.length}+</strong> proyectos</span>
+          </p>
         </div>
 
-        <div class="order-1 md:order-2 flex flex-col items-center md:block md:relative">
-          <div class="relative mx-auto w-full max-w-[15rem] md:max-w-sm aspect-[4/5] clip-cyborg group shadow-2xl">
-            <div class="absolute inset-0 z-10 mix-blend-overlay transition-opacity duration-700 bg-gradient-to-tr from-green-100/30 to-blue-100/30 opacity-40 dark:from-green-900/40 dark:to-blue-900/40 dark:opacity-60 dark:group-hover:opacity-40"></div>
-            <Picture src={perfil} alt={`Foto de ${SITE.name}`} formats={["avif", "webp"]} widths={[384, 768]} sizes="(min-width: 768px) 384px, 240px" class="w-full h-full object-cover human-tech-filter transition-transform duration-1000 group-hover:scale-105" pictureAttributes={{ class: "contents" }} />
-            <div class="absolute inset-0 border-2 opacity-30 pointer-events-none z-20 clip-cyborg border-black dark:border-white dark:shadow-[inset_0_0_80px_rgba(34,197,94,0.3)]"></div>
-            <div class="absolute top-[28%] right-[12%] w-2 h-2 bg-red-500 rounded-full animate-ping z-30 shadow-[0_0_15px_red]"></div>
-            <div class="absolute bottom-[22%] left-[10%] w-20 h-1 bg-green-500/80 blur-[2px] z-30 shadow-[0_0_20px_#4ade80]"></div>
-          </div>
-          <div aria-hidden="true" class="hidden lg:block absolute -z-10 top-6 right-0 w-full h-full border-2 border-dashed rounded-[3rem] opacity-10 border-zinc-400 dark:border-green-500"></div>
-
-          <div class="mt-5 flex flex-wrap justify-center gap-3 md:contents">
-            <div class={`${card} md:-bottom-4 md:-left-6 px-4 py-3 rounded-2xl`} data-parallax="-0.06">
-              <p class="flex items-center gap-2 text-sm font-semibold text-black dark:text-white">
-                <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse" aria-hidden="true"></span>Disponible para proyectos
-              </p>
-              <p class="text-xs mt-1 text-zinc-500 dark:text-zinc-400">Tiendas · Sistemas · Automatización</p>
-            </div>
-            <div class={`${card} md:-top-3 md:-right-4 px-4 py-2.5 rounded-xl`} data-parallax="0.04">
-              <p class="text-xs font-bold uppercase tracking-widest mb-0.5 text-zinc-500 dark:text-zinc-400">Proyectos</p>
-              <p class="font-display text-xl font-bold text-black dark:text-white">{PROJECTS.length}+</p>
-            </div>
-          </div>
+        <div class="col-span-2 md:col-span-1 md:col-start-1 md:row-start-2 md:self-start text-lead space-y-4 text-zinc-600 dark:text-zinc-400">
+          <p>Desarrollador de software en <span class="font-medium text-black dark:text-white">Buenos Aires</span>. Armo tiendas online, sistemas de gestión y automatizaciones para comercios.</p>
+          <p>Hoy mantengo en producción el sistema de una <span class="text-accent font-semibold">distribuidora mayorista con 4 locales</span>: ventas, stock, caja y pedidos web, todo conectado.</p>
         </div>
       </div>
     </div>
