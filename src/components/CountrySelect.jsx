@@ -58,7 +58,7 @@ export default function CountrySelect({ value, onChange, invalid = false, classN
     <div ref={rootRef} className={`relative ${className}`}>
       <input type="hidden" name="pais" value={current?.iso ?? ''} />
       <button ref={btnRef} id="pais-btn" type="button" aria-haspopup="listbox" aria-expanded={open} aria-controls={`${id}-list`}
-        aria-label={current ? `País: ${current.name} (+${current.dial})` : 'Elegí tu país'}
+        aria-label={current ? `País: ${current.name} (+${current.dial})` : 'Elige tu país'}
         aria-invalid={invalid || undefined} aria-describedby={invalid ? 'pais-error' : undefined}
         onClick={() => setOpen((o) => !o)}
         onKeyDown={(e) => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); setOpen(true) } }}
@@ -78,7 +78,7 @@ export default function CountrySelect({ value, onChange, invalid = false, classN
       </button>
 
       {open && (
-        <ul ref={listRef} id={`${id}-list`} role="listbox" tabIndex={-1} aria-label="Elegí tu país"
+        <ul ref={listRef} id={`${id}-list`} role="listbox" tabIndex={-1} aria-label="Elige tu país"
           aria-activedescendant={`${id}-${active}`} onKeyDown={onKey}
           className="absolute z-30 left-0 top-full mt-2 w-64 max-h-64 overflow-y-auto overscroll-contain p-1.5 rounded-2xl border shadow-2xl outline-none
                      bg-white border-zinc-200 dark:bg-[#0e0e0f] dark:border-[#252525]">

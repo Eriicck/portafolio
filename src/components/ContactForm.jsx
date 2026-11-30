@@ -98,12 +98,12 @@ export default function ContactForm() {
             title="Tu número sin el código de país, solo números (mínimo 6)"
             className="cf-field flex-1 min-w-0" />
         </div>
-        {paisError && <p id="pais-error" role="alert" className="mt-1.5 text-sm text-red-600 dark:text-red-400">Elegí tu país para saber el código de tu celular.</p>}
+        {paisError && <p id="pais-error" role="alert" className="mt-1.5 text-sm text-red-600 dark:text-red-400">Elige tu país para saber el código de tu celular.</p>}
       </div>
       <div>
         <label htmlFor="message" className={label}>¿En qué te puedo ayudar?<Req /></label>
         <textarea id="message" name="message" rows={3} required
-          placeholder={ref ? 'Contame un poco de tu negocio y lo que necesitás...' : 'Contame tu proyecto, idea o lo que necesitás...'}
+          placeholder={ref ? 'Cuéntame un poco de tu negocio y lo que necesitas...' : 'Cuéntame tu proyecto, idea o lo que necesitas...'}
           className="cf-field cf-area resize-none" />
       </div>
 
@@ -118,7 +118,7 @@ export default function ContactForm() {
         {status === 'error' && (
           <div role="alert" className="flex gap-3 p-4 rounded-2xl border text-sm bg-red-50 border-red-200 text-red-800 dark:bg-red-500/10 dark:border-red-500/30 dark:text-red-300">
             <CircleAlert size={20} className="shrink-0" aria-hidden="true" />
-            <p><strong>No se pudo enviar.</strong> Revisá tu conexión y probá de nuevo en unos minutos.</p>
+            <p><strong>No se pudo enviar.</strong> Revisa tu conexión e intenta de nuevo en unos minutos.</p>
           </div>
         )}
       </div>

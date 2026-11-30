@@ -125,7 +125,7 @@ export default function Projects() {
       <Reveal className="mb-8 md:mb-10 flex flex-col gap-5">
         <div>
           <h2 className="font-display text-section font-bold mb-2 text-black dark:text-white">Proyectos</h2>
-          <p className="text-lead text-zinc-600 dark:text-zinc-400">Trabajos reales y demos que podés probar ahora.</p>
+          <p className="text-lead text-zinc-600 dark:text-zinc-400">Trabajos reales y demos que puedes probar ahora.</p>
         </div>
         {/* En el celu los filtros se acomodan en varias líneas: nada se desliza de costado */}
         <div className="flex flex-wrap gap-2" role="group" aria-label="Filtrar por categoría">
