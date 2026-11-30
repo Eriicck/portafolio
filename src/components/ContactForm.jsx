@@ -4,7 +4,9 @@ import { CONTACT_EVENT } from '../data/contacto.js'
 import { PAISES } from '../data/paises.js'
 import CountrySelect from './CountrySelect.jsx'
 
-// Claves de EmailJS en .env (PUBLIC_ para que lleguen al navegador; son públicas por diseño)
+// El formulario se envía con EmailJS y llega por email.
+// A qué correos llega se configura en la plantilla de EmailJS (campo "To Email" y "Bcc"), no acá.
+// Claves en .env (local) y en Netlify → Environment variables. Son públicas por diseño (PUBLIC_).
 const EJS_SERVICE  = import.meta.env.PUBLIC_EJS_SERVICE
 const EJS_TEMPLATE = import.meta.env.PUBLIC_EJS_TEMPLATE
 const EJS_KEY      = import.meta.env.PUBLIC_EJS_KEY
@@ -12,18 +14,6 @@ const EJS_KEY      = import.meta.env.PUBLIC_EJS_KEY
 // Estilo de los campos: clase .cf-field en src/styles/global.css
 const label = 'block text-sm font-medium mb-1.5 text-zinc-800 dark:text-white'
 const Req = () => <span className="text-accent" aria-hidden="true"> *</span>
-
-// El mensaje va a la función de Netlify (netlify/functions/contact.mjs), que lo reenvía en privado.
-// El cliente solo ve "¡Mensaje enviado!": no sabe por dónde llega.
-async function sendPrivate(payload) {
-  const res = await fetch('/api/contact', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
-  })
-  const out = await res.json().catch(() => ({}))
-  if (!res.ok || !out.ok) throw new Error(out.error || `HTTP ${res.status}`)
-}
 
 // Proyecto o servicio que trae la persona: desde "Quiero algo así" (misma página) o desde ?interes= (otra página)
 function initialRef() {
@@ -58,21 +48,18 @@ export default function ContactForm() {
     const data = { ...rest, telefono: `+${dial} ${celular.trim()}` }
     setStatus('sending')
     try {
-      await sendPrivate({ ...data, proyecto: ref, website })
+      // Campo trampa completado = robot: se muestra "enviado" pero no se manda nada
+      if (!website) {
+        const { default: emailjs } = await import('@emailjs/browser')
+        // El celular y el tema van al principio del mensaje, así se ven aunque la plantilla no los nombre
+        const head = [`Celular: ${data.telefono}`, ref && `Consulta sobre: ${ref}`].filter(Boolean).join('\n')
+        const message = `${head}\n\n${data.message}`
+        await emailjs.send(EJS_SERVICE, EJS_TEMPLATE, { ...data, proyecto: ref, message, reply_to: data.from_email }, EJS_KEY)
+      }
       form.reset(); clearRef(); setPais('')
       setStatus('sent')
     } catch {
-      // Respaldo: si el envío principal falla (o en local, donde la función no corre), llega por email
-      try {
-        const { default: emailjs } = await import('@emailjs/browser')
-        const head = [`Celular: ${data.telefono}`, ref && `Consulta sobre: ${ref}`].filter(Boolean).join('\n')
-        const message = `${head}\n\n${data.message}`
-        await emailjs.send(EJS_SERVICE, EJS_TEMPLATE, { ...data, message }, EJS_KEY)
-        form.reset(); clearRef(); setPais('')
-        setStatus('sent')
-      } catch {
-        setStatus('error')
-      }
+      setStatus('error')
     }
     // El aviso aparece arriba del botón: lo traemos a la vista por si quedó tapado
     requestAnimationFrame(() => noticeRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }))

@@ -1,8 +1,5 @@
-# Configuración de Netlify.
-# La carpeta netlify/functions tiene la función que manda el formulario a WhatsApp (/api/contact).
+# Configuración de Netlify: arma el sitio con `npm run build` y publica la carpeta dist/.
+# Las claves de EmailJS (PUBLIC_EJS_*) se cargan en Netlify → Site configuration → Environment variables.
 [build]
   command = "npm run build"
   publish = "dist"
-
-[functions]
-  directory = "netlify/functions"
