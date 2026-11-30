@@ -6,7 +6,7 @@ export const SERVICES = [
   {
     slug: 'web', icon: 'web', accent: '#22c55e',
     need: 'Quiero que me encuentren', offer: 'Una página que muestra qué hacés, dónde estás y cómo contactarte.', example: "La Purita · L'Esthétique",
-    name: 'Web & Landing', menuSub: 'Presencia digital de alto impacto', areaDesc: 'Presencia digital de alto impacto.',
+    name: 'Web & Landing', menuSub: 'Presencia digital de alto impacto',
     title: 'Web &', accentTitle: 'Landing Pages',
     subtitle: 'Presencia digital de alto impacto. Cada proyecto construido pensando en rendimiento, SEO y mobile-first.',
     features: [
@@ -23,7 +23,7 @@ export const SERVICES = [
   {
     slug: 'ecommerce', icon: 'ecommerce', accent: '#f59e0b',
     need: 'Quiero vender por internet', offer: 'Una tienda con catálogo, precios y carrito: los pedidos te llegan armados.', example: 'JM Distribuidora · El Reino del Bebé',
-    name: 'E-commerce', menuSub: 'Tiendas y MercadoLibre', areaDesc: 'Tiendas con carrito a WhatsApp.',
+    name: 'E-commerce', menuSub: 'Tiendas y MercadoLibre',
     title: 'E-commerce &', accentTitle: 'MercadoLibre',
     subtitle: 'Desde tiendas con checkout por WhatsApp hasta gestión completa de catálogo en MercadoLibre.',
     features: [
@@ -40,7 +40,7 @@ export const SERVICES = [
   {
     slug: 'systems', icon: 'systems', accent: '#8b5cf6',
     need: 'Quiero ordenar mi negocio', offer: 'Un sistema para ventas, caja, stock y clientes, desde la compu o el celular.', example: 'Sistema JM · 4 locales conectados',
-    name: 'Sistemas & SaaS', menuSub: 'CRM, turnos y dashboards', areaDesc: 'CRM, turnos y dashboards admin.',
+    name: 'Sistemas & SaaS', menuSub: 'CRM, turnos y dashboards',
     title: 'Sistemas &', accentTitle: 'SaaS',
     subtitle: 'Desde plataformas de turnos médicos hasta dashboards de inventario multiusuario.',
     features: [
@@ -57,7 +57,7 @@ export const SERVICES = [
   {
     slug: 'automation', icon: 'automation', accent: '#ec4899',
     need: 'No doy abasto con los mensajes', offer: 'Un asistente que responde solo, toma pedidos y agenda turnos, de día y de noche.', example: 'Agentes de respuesta automática',
-    name: 'IA & Automatización', menuSub: 'Agentes y flujos con n8n', areaDesc: 'Agentes autónomos con n8n 24/7.',
+    name: 'IA & Automatización', menuSub: 'Agentes y flujos con n8n',
     title: 'IA &', accentTitle: 'Automatización',
     subtitle: 'Eliminá tareas manuales con flujos de automatización inteligentes que trabajan 24/7.',
     features: [

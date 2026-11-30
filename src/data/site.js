@@ -2,7 +2,6 @@ export const SITE = {
   name: 'Erick Contreras',
   short: 'Erick C.',
   url: 'https://erickcontreras.netlify.app',
-  email: 'contrerasc479@gmail.com',
   title: 'Erick Contreras — Fullstack Developer & Analista de Sistemas',
   description: 'Desarrollador fullstack y analista de sistemas especializado en e-commerce, SaaS y automatización con IA. Disponible para freelance y full time.',
   ogDescription: 'Desarrollo a medida — e-commerce, sistemas de gestión y automatización IA para negocios que quieren crecer.',
