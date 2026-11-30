@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "astro dev --port 5180",
     "build": "astro build",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "capturas": "node scripts/capturas.mjs"
   },
   "dependencies": {
     "@astrojs/react": "^7.0.1",
