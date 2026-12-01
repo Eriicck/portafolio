@@ -1,6 +1,7 @@
 ---
 // "¿Qué necesita tu negocio?": el comerciante se reconoce en su problema, sin palabras técnicas.
-// - La primera tarjeta arranca destacada; al pasar el mouse por otra, el destaque pasa a esa.
+// - Ninguna arranca destacada. Se enciende en verde SOLO la que la persona elige (una a la vez).
+//   En PC, pasar el mouse da un brillo suave para mostrar que se puede elegir.
 // - "Esto necesito" lleva al formulario con la necesidad cargada. "Más info" abre la página del servicio.
 // Todo en verde (el mismo del "24/7" de la portada). Estilos de las tarjetas: <style> al final.
 import VectorBg from './VectorBg.astro'
@@ -29,7 +30,7 @@ const STEPS = [
 
     <ul class="needs grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-5">
       {SERVICES.map((s, i) => (
-        <li class:list={['need', i === 0 && 'is-default']}>
+        <li class="need" data-need-card>
           <span class="absolute top-4 right-5 text-xs font-mono tabular-nums text-zinc-400 dark:text-zinc-600" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
           <div class="flex items-center gap-3.5 mb-3 sm:mb-4 pr-6">
             <span class="need-icon">
@@ -111,42 +112,31 @@ const STEPS = [
   .need-arrow { transition: transform 300ms ease; }
   @media (max-width: 639px) { .need-btn { width: 100%; } }
 
-  /* ── Tarjeta activa: la primera por defecto, o la que tiene el mouse / el foco del teclado ── */
-  .need.is-default, .need:hover, .need:focus-within {
+  /* ── Tarjeta elegida (.is-selected): borde y brillo verde, ícono intenso y botón verde ── */
+  .need.is-selected {
     border-color: rgb(34 197 94 / 0.55);
     background: linear-gradient(180deg, rgb(34 197 94 / 0.06), transparent 55%), #fff;
     box-shadow: 0 0 0 1px rgb(34 197 94 / 0.12), 0 12px 32px -12px rgb(34 197 94 / 0.30);
   }
-  :global(.dark) .need.is-default, :global(.dark) .need:hover, :global(.dark) .need:focus-within {
+  :global(.dark) .need.is-selected {
     background: linear-gradient(180deg, rgb(34 197 94 / 0.08), transparent 55%), #0e0e0f;
     box-shadow: 0 0 0 1px rgb(34 197 94 / 0.10), 0 0 36px -10px rgb(34 197 94 / 0.35);
   }
-  .need.is-default .need-icon, .need:hover .need-icon, .need:focus-within .need-icon {
-    color: #22c55e; background: rgb(34 197 94 / 0.15); border-color: rgb(34 197 94 / 0.35);
-  }
-  .need.is-default .need-btn, .need:hover .need-btn, .need:focus-within .need-btn {
+  .need.is-selected .need-icon { color: #22c55e; background: rgb(34 197 94 / 0.15); border-color: rgb(34 197 94 / 0.35); }
+  .need.is-selected .need-btn {
     background: #22c55e; border-color: #22c55e; color: #052e16;
     box-shadow: 0 6px 20px -8px rgb(34 197 94 / 0.6);
   }
-  .need:hover .need-arrow, .need:focus-within .need-arrow { transform: translateX(3px); }
+  .need { cursor: pointer; }
 
-  /* Con mouse sobre otra tarjeta, la primera vuelve a reposo (el destaque se "mueve") */
+  /* ── Brillo suave al pasar el mouse o con el teclado (solo con mouse: en el celu no queda "pegado") ── */
   @media (hover: hover) {
-    .needs:has(.need:hover) .need.is-default:not(:hover):not(:focus-within) {
-      border-color: #e4e4e7; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
-    }
-    :global(.dark) .needs:has(.need:hover) .need.is-default:not(:hover):not(:focus-within) {
-      border-color: #252525; background: #0e0e0f; box-shadow: none;
-    }
-    .needs:has(.need:hover) .need.is-default:not(:hover):not(:focus-within) .need-icon {
-      color: #16a34a; background: rgb(34 197 94 / 0.08); border-color: rgb(34 197 94 / 0.18);
-    }
-    :global(.dark) .needs:has(.need:hover) .need.is-default:not(:hover):not(:focus-within) .need-icon { color: rgb(34 197 94 / 0.75); }
-    .needs:has(.need:hover) .need.is-default:not(:hover):not(:focus-within) .need-btn {
-      background: transparent; border-color: #d4d4d8; color: #18181b; box-shadow: none;
-    }
-    :global(.dark) .needs:has(.need:hover) .need.is-default:not(:hover):not(:focus-within) .need-btn { border-color: #3f3f46; color: #fff; }
+    .need:not(.is-selected):hover { border-color: rgb(34 197 94 / 0.35); }
+    .need:not(.is-selected):hover .need-icon { color: #22c55e; }
+    .need:not(.is-selected):hover .need-btn { border-color: rgb(34 197 94 / 0.6); }
+    .need:hover .need-arrow { transform: translateX(3px); }
   }
+  .need:not(.is-selected):has(:focus-visible) { border-color: rgb(34 197 94 / 0.35); }
 
   /* ── Cómo trabajo: los pasos se encienden de a uno (resaltador + número lleno) ── */
   .step-num, .step-title, .step-line { transition: background-color 400ms ease, color 400ms ease, box-shadow 400ms ease, background-size 700ms ease; }
@@ -169,8 +159,20 @@ const STEPS = [
 
 <script>
   import { irAlContacto } from '../data/contacto.js'
-  document.querySelectorAll<HTMLButtonElement>('[data-need]').forEach((b) =>
-    b.addEventListener('click', () => irAlContacto(b.dataset.need!)))
+  // Elegir una tarjeta: se enciende esa y se apagan las demás (tocarla de nuevo la apaga).
+  // "Esto necesito" la elige y además lleva al formulario. "Más info" solo navega.
+  const cards = [...document.querySelectorAll<HTMLElement>('[data-need-card]')]
+  const select = (card: HTMLElement | null) => cards.forEach((c) => {
+    const on = c === card
+    c.classList.toggle('is-selected', on)
+    if (on) c.setAttribute('aria-current', 'true'); else c.removeAttribute('aria-current')
+  })
+  cards.forEach((card) => card.addEventListener('click', (e) => {
+    if ((e.target as HTMLElement).closest('a')) return
+    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-need]')
+    if (btn) { select(card); irAlContacto(btn.dataset.need!); return }
+    select(card.classList.contains('is-selected') ? null : card)
+  }))
 
   // Cómo trabajo: cuando la lista está en pantalla se enciende 1 → 2 → 3 y vuelve a empezar.
   // Con "reducir movimiento" no se anima (quedan los tres resaltados por CSS).
