@@ -1,0 +1,56 @@
+---
+// /servicios: todos los servicios juntos (las mismas tarjetas de la portada), cómo trabajo y el formulario.
+import Base from '../../layouts/Base.astro'
+import VectorBg from '../../components/VectorBg.astro'
+import ServiceCards from '../../components/ServiceCards.astro'
+import ComoTrabajo from '../../components/ComoTrabajo.astro'
+import Contact from '../../components/Contact.astro'
+import { getServicios, urlServicio } from '../../lib/servicios.js'
+import { SITE } from '../../data/site.js'
+
+const servicios = await getServicios()
+const schema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'ItemList',
+      name: 'Servicios',
+      itemListElement: servicios.map((s, i) => ({
+        '@type': 'ListItem', position: i + 1, name: s.data.name, url: new URL(urlServicio(s), SITE.url).href,
+      })),
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Inicio', item: `${SITE.url}/` },
+        { '@type': 'ListItem', position: 2, name: 'Servicios', item: `${SITE.url}/servicios` },
+      ],
+    },
+  ],
+}
+---
+<Base title={`Servicios — ${SITE.name}`} description="Páginas web, tiendas online, sistemas de gestión y automatizaciones a medida para comercios. Elige lo que necesita tu negocio.">
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(schema)} />
+  <main>
+    <section class="relative overflow-hidden pt-24 md:pt-32 pb-14 md:pb-20 bg-zinc-50 dark:bg-[#080808]">
+      <VectorBg uid="servicios" />
+      <div class="relative z-10 container mx-auto px-6">
+        <header data-reveal class="mb-8 md:mb-12 max-w-3xl">
+          <span class="block w-12 h-0.5 rounded-full bg-accent mb-5" aria-hidden="true"></span>
+          <h1 class="font-display text-hero font-bold mb-4 text-black dark:text-white">
+            ¿Qué necesita tu <span class="text-accent">negocio?</span>
+          </h1>
+          <p class="text-lead text-zinc-600 dark:text-zinc-400">Elige lo que más se parece a tu situación. Cada solución se arma a la medida de cómo trabajas.</p>
+        </header>
+
+        <ServiceCards servicios={servicios} />
+
+        <div class="mt-12 md:mt-16">
+          <ComoTrabajo />
+        </div>
+      </div>
+    </section>
+
+    <Contact />
+  </main>
+</Base>

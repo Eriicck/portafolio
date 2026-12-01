@@ -1,0 +1,126 @@
+---
+// Tarjetas de servicios: el problema del cliente, la solución en una frase y "Esto necesito".
+// - Ninguna arranca destacada. Se enciende en verde SOLO la que la persona elige (una a la vez).
+//   En PC, pasar el mouse da un brillo suave para mostrar que se puede elegir.
+// - "Esto necesito" la elige y lleva al formulario (#contacto) con la necesidad cargada.
+// - "Más info" abre la página del servicio (se oculta con showMore={false}, por ej. dentro de esa misma página).
+// Se usa en la portada, en /servicios y en "Otros servicios" de cada página de servicio.
+import ServiceIcon from './ServiceIcon.astro'
+import { urlServicio } from '../lib/servicios.js'
+
+interface Props { servicios: any[]; showMore?: boolean; cols?: 3 | 4 }
+const { servicios, showMore = true, cols = 4 } = Astro.props
+const grid = cols === 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-4'
+---
+<ul class={`needs grid grid-cols-1 sm:grid-cols-2 ${grid} gap-4 lg:gap-5`}>
+  {servicios.map((s, i) => (
+    <li class="need" data-need-card>
+      <span class="absolute top-4 right-5 text-xs font-mono tabular-nums text-zinc-400 dark:text-zinc-600" aria-hidden="true">{String(s.data.order ?? i + 1).padStart(2, '0')}</span>
+      <div class="flex items-center gap-3.5 mb-3 sm:mb-4 pr-6">
+        <span class="need-icon">
+          <ServiceIcon name={s.data.icon} size={22} />
+        </span>
+        <h3 class="font-display text-lg font-bold leading-snug text-black dark:text-white">“{s.data.need}”</h3>
+      </div>
+      <p class="text-base leading-relaxed mb-4 text-zinc-600 dark:text-zinc-400">{s.data.offer}</p>
+      <p class="need-example hidden sm:block text-sm mb-6 text-zinc-500">
+        <span class="font-medium text-zinc-700 dark:text-zinc-300">Ejemplo:</span> {s.data.example}
+      </p>
+      <div class="mt-auto flex items-center justify-between gap-4">
+        <button type="button" data-need={s.data.need} class="need-btn">
+          Esto necesito <span aria-hidden="true" class="need-arrow">→</span>
+        </button>
+        {showMore && (
+          <a href={urlServicio(s)} class="hidden sm:inline text-sm text-zinc-500 underline underline-offset-4 decoration-zinc-300 transition-colors hover:text-black hover:decoration-accent dark:text-zinc-400 dark:decoration-zinc-700 dark:hover:text-white">Más info</a>
+        )}
+      </div>
+    </li>
+  ))}
+</ul>
+
+<style>
+  /* ── Tarjeta: reposo ── */
+  .need {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 1.25rem;
+    border-radius: 1.25rem;
+    border: 1px solid #e4e4e7;
+    background: #fff;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+    cursor: pointer;
+    transition: border-color 300ms ease, box-shadow 300ms ease, background-color 300ms ease;
+  }
+  @media (min-width: 768px) { .need { padding: 1.5rem; } }
+  :global(.dark) .need { background: #0e0e0f; border-color: #252525; box-shadow: none; }
+
+  .need-icon {
+    display: inline-flex; align-items: center; justify-content: center;
+    flex-shrink: 0; width: 2.75rem; height: 2.75rem; border-radius: 0.875rem;
+    color: #16a34a; background: rgb(34 197 94 / 0.08); border: 1px solid rgb(34 197 94 / 0.18);
+    transition: background-color 300ms ease, color 300ms ease, border-color 300ms ease;
+  }
+  :global(.dark) .need-icon { color: rgb(34 197 94 / 0.75); }
+
+  .need-example { border-left: 2px solid rgb(34 197 94 / 0.5); padding-left: 0.75rem; }
+
+  .need-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+    padding: 0.625rem 1.125rem; border-radius: 9999px;
+    font-size: 0.875rem; font-weight: 600;
+    border: 1px solid #d4d4d8; color: #18181b; background: transparent;
+    transition: background-color 300ms ease, color 300ms ease, border-color 300ms ease, box-shadow 300ms ease;
+  }
+  :global(.dark) .need-btn { border-color: #3f3f46; color: #fff; }
+  .need-arrow { transition: transform 300ms ease; }
+  @media (max-width: 639px) { .need-btn { width: 100%; } }
+
+  /* ── Tarjeta elegida (.is-selected): borde y brillo verde, ícono intenso y botón verde ── */
+  .need.is-selected {
+    border-color: rgb(34 197 94 / 0.55);
+    background: linear-gradient(180deg, rgb(34 197 94 / 0.06), transparent 55%), #fff;
+    box-shadow: 0 0 0 1px rgb(34 197 94 / 0.12), 0 12px 32px -12px rgb(34 197 94 / 0.30);
+  }
+  :global(.dark) .need.is-selected {
+    background: linear-gradient(180deg, rgb(34 197 94 / 0.08), transparent 55%), #0e0e0f;
+    box-shadow: 0 0 0 1px rgb(34 197 94 / 0.10), 0 0 36px -10px rgb(34 197 94 / 0.35);
+  }
+  .need.is-selected .need-icon { color: #22c55e; background: rgb(34 197 94 / 0.15); border-color: rgb(34 197 94 / 0.35); }
+  .need.is-selected .need-btn {
+    background: #22c55e; border-color: #22c55e; color: #052e16;
+    box-shadow: 0 6px 20px -8px rgb(34 197 94 / 0.6);
+  }
+
+  /* ── Brillo suave al pasar el mouse (solo con mouse: en el celular no queda "pegado") ── */
+  @media (hover: hover) {
+    .need:not(.is-selected):hover { border-color: rgb(34 197 94 / 0.35); }
+    .need:not(.is-selected):hover .need-icon { color: #22c55e; }
+    .need:not(.is-selected):hover .need-btn { border-color: rgb(34 197 94 / 0.6); }
+    .need:hover .need-arrow { transform: translateX(3px); }
+  }
+  .need:not(.is-selected):has(:focus-visible) { border-color: rgb(34 197 94 / 0.35); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .need, .need-icon, .need-btn, .need-arrow { transition: none; }
+  }
+</style>
+
+<script>
+  import { irAlContacto } from '../data/contacto.js'
+  // Cada grupo de tarjetas funciona por separado: elegir una enciende esa y apaga las demás del grupo.
+  document.querySelectorAll<HTMLElement>('.needs').forEach((group) => {
+    const cards = [...group.querySelectorAll<HTMLElement>('[data-need-card]')]
+    const select = (card: HTMLElement | null) => cards.forEach((c) => {
+      const on = c === card
+      c.classList.toggle('is-selected', on)
+      if (on) c.setAttribute('aria-current', 'true'); else c.removeAttribute('aria-current')
+    })
+    cards.forEach((card) => card.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('a')) return
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-need]')
+      if (btn) { select(card); irAlContacto(btn.dataset.need!); return }
+      select(card.classList.contains('is-selected') ? null : card)
+    }))
+  })
+</script>

@@ -1,1 +1,8 @@
-/services/marketing  /services/automation  301
+# Direcciones viejas de servicios (en inglés) → las nuevas en español. 301 = mudanza permanente (Google la respeta).
+/services                    /servicios                        301
+/services/web                /servicios/pagina-web             301
+/services/ecommerce          /servicios/tienda-online          301
+/services/systems            /servicios/sistema-de-gestion     301
+/services/automation         /servicios/automatizacion         301
+/services/marketing          /servicios/automatizacion         301
+/services/*                  /servicios                        301

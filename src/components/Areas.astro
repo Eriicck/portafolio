@@ -1,21 +1,12 @@
 ---
-// "¿Qué necesita tu negocio?": el comerciante se reconoce en su problema, sin palabras técnicas.
-// - Ninguna arranca destacada. Se enciende en verde SOLO la que la persona elige (una a la vez).
-//   En PC, pasar el mouse da un brillo suave para mostrar que se puede elegir.
-// - "Esto necesito" lleva al formulario con la necesidad cargada. "Más info" abre la página del servicio.
-// Todo en verde (el mismo del "24/7" de la portada). Estilos de las tarjetas: <style> al final.
+// "¿Qué necesita tu negocio?" (portada): el comerciante se reconoce en su problema, sin palabras técnicas.
+// Las tarjetas salen de src/content/servicios/ (ServiceCards) y debajo van los 3 pasos (ComoTrabajo).
 import VectorBg from './VectorBg.astro'
-import ServiceIcon from './ServiceIcon.astro'
-import { SERVICES } from '../data/services.js'
+import ServiceCards from './ServiceCards.astro'
+import ComoTrabajo from './ComoTrabajo.astro'
+import { getServicios } from '../lib/servicios.js'
 
-// En esta sección la tarjeta de mensajes lleva ícono de chat
-const ICON = { automation: 'chat' }
-
-const STEPS = [
-  { n: 1, title: 'Conversamos', desc: 'Me cuentas cómo trabajas hoy y a dónde quieres llegar.' },
-  { n: 2, title: 'Te propongo', desc: 'Algo simple para arrancar o algo completo, según tu momento.' },
-  { n: 3, title: 'Lo construimos y te acompaño', desc: 'Lo dejamos funcionando y no te quedas solo.' },
-]
+const servicios = await getServicios()
 ---
 <section id="work" data-reveal class="relative py-16 md:py-24 border-t overflow-hidden border-zinc-100 bg-zinc-50 dark:border-zinc-900 dark:bg-[#080808]">
   <VectorBg uid="work" />
@@ -28,161 +19,10 @@ const STEPS = [
       <p class="text-lead text-zinc-600 dark:text-zinc-400">Elige lo que más se parece a tu situación. Si no estás seguro, cuéntame y lo vemos juntos.</p>
     </header>
 
-    <ul class="needs grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-5">
-      {SERVICES.map((s, i) => (
-        <li class="need" data-need-card>
-          <span class="absolute top-4 right-5 text-xs font-mono tabular-nums text-zinc-400 dark:text-zinc-600" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-          <div class="flex items-center gap-3.5 mb-3 sm:mb-4 pr-6">
-            <span class="need-icon">
-              <ServiceIcon name={ICON[s.slug] ?? s.icon} size={22} />
-            </span>
-            <h3 class="font-display text-lg font-bold leading-snug text-black dark:text-white">“{s.need}”</h3>
-          </div>
-          <p class="text-base leading-relaxed mb-4 text-zinc-600 dark:text-zinc-400">{s.offer}</p>
-          <p class="need-example hidden sm:block text-sm mb-6 text-zinc-500">
-            <span class="font-medium text-zinc-700 dark:text-zinc-300">Ejemplo:</span> {s.example}
-          </p>
-          <div class="mt-auto flex items-center justify-between gap-4">
-            <button type="button" data-need={s.need} class="need-btn">
-              Esto necesito <span aria-hidden="true" class="need-arrow">→</span>
-            </button>
-            <a href={`/services/${s.slug}`} class="hidden sm:inline text-sm text-zinc-500 underline underline-offset-4 decoration-zinc-300 transition-colors hover:text-black hover:decoration-accent dark:text-zinc-400 dark:decoration-zinc-700 dark:hover:text-white">Más info</a>
-          </div>
-        </li>
-      ))}
-    </ul>
+    <ServiceCards servicios={servicios} />
 
     <div class="mt-12 md:mt-16">
-      <div class="flex items-center gap-5 mb-6 md:mb-8">
-        <h3 class="shrink-0 text-xs font-bold uppercase tracking-[0.3em] text-zinc-500 dark:text-zinc-400">Cómo trabajo</h3>
-        <span class="flex-1 h-px bg-gradient-to-r from-accent/50 via-zinc-300 to-transparent dark:via-zinc-800" aria-hidden="true"></span>
-      </div>
-      <ol class="steps grid grid-cols-1 md:grid-cols-3 gap-5 md:gap-8">
-        {STEPS.map((st, i) => (
-          <li class="step flex gap-4">
-            <span class="step-num w-10 h-10 shrink-0 rounded-full flex items-center justify-center text-sm font-bold border-2 border-accent text-green-700 dark:text-accent">{st.n}</span>
-            <div class="flex-1 min-w-0 pt-1.5">
-              <div class="flex items-center gap-4">
-                <p class="font-semibold text-black dark:text-white"><span class="step-title">{st.title}</span></p>
-                {i < STEPS.length - 1 && <span class="step-line hidden md:block flex-1 h-px bg-zinc-300 dark:bg-zinc-800" aria-hidden="true"></span>}
-              </div>
-              <p class="text-sm leading-relaxed mt-1 text-zinc-600 dark:text-zinc-400">{st.desc}</p>
-            </div>
-          </li>
-        ))}
-      </ol>
+      <ComoTrabajo />
     </div>
   </div>
 </section>
-
-<style>
-  /* ── Tarjeta: reposo ── */
-  .need {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    padding: 1.25rem;
-    border-radius: 1.25rem;
-    border: 1px solid #e4e4e7;
-    background: #fff;
-    box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
-    transition: border-color 300ms ease, box-shadow 300ms ease, background-color 300ms ease;
-  }
-  @media (min-width: 768px) { .need { padding: 1.5rem; } }
-  :global(.dark) .need { background: #0e0e0f; border-color: #252525; box-shadow: none; }
-
-  .need-icon {
-    display: inline-flex; align-items: center; justify-content: center;
-    flex-shrink: 0; width: 2.75rem; height: 2.75rem; border-radius: 0.875rem;
-    color: #16a34a; background: rgb(34 197 94 / 0.08); border: 1px solid rgb(34 197 94 / 0.18);
-    transition: background-color 300ms ease, color 300ms ease, border-color 300ms ease;
-  }
-  :global(.dark) .need-icon { color: rgb(34 197 94 / 0.75); }
-
-  .need-example { border-left: 2px solid rgb(34 197 94 / 0.5); padding-left: 0.75rem; }
-
-  .need-btn {
-    display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
-    padding: 0.625rem 1.125rem; border-radius: 9999px;
-    font-size: 0.875rem; font-weight: 600;
-    border: 1px solid #d4d4d8; color: #18181b; background: transparent;
-    transition: background-color 300ms ease, color 300ms ease, border-color 300ms ease, box-shadow 300ms ease;
-  }
-  :global(.dark) .need-btn { border-color: #3f3f46; color: #fff; }
-  .need-arrow { transition: transform 300ms ease; }
-  @media (max-width: 639px) { .need-btn { width: 100%; } }
-
-  /* ── Tarjeta elegida (.is-selected): borde y brillo verde, ícono intenso y botón verde ── */
-  .need.is-selected {
-    border-color: rgb(34 197 94 / 0.55);
-    background: linear-gradient(180deg, rgb(34 197 94 / 0.06), transparent 55%), #fff;
-    box-shadow: 0 0 0 1px rgb(34 197 94 / 0.12), 0 12px 32px -12px rgb(34 197 94 / 0.30);
-  }
-  :global(.dark) .need.is-selected {
-    background: linear-gradient(180deg, rgb(34 197 94 / 0.08), transparent 55%), #0e0e0f;
-    box-shadow: 0 0 0 1px rgb(34 197 94 / 0.10), 0 0 36px -10px rgb(34 197 94 / 0.35);
-  }
-  .need.is-selected .need-icon { color: #22c55e; background: rgb(34 197 94 / 0.15); border-color: rgb(34 197 94 / 0.35); }
-  .need.is-selected .need-btn {
-    background: #22c55e; border-color: #22c55e; color: #052e16;
-    box-shadow: 0 6px 20px -8px rgb(34 197 94 / 0.6);
-  }
-  .need { cursor: pointer; }
-
-  /* ── Brillo suave al pasar el mouse o con el teclado (solo con mouse: en el celu no queda "pegado") ── */
-  @media (hover: hover) {
-    .need:not(.is-selected):hover { border-color: rgb(34 197 94 / 0.35); }
-    .need:not(.is-selected):hover .need-icon { color: #22c55e; }
-    .need:not(.is-selected):hover .need-btn { border-color: rgb(34 197 94 / 0.6); }
-    .need:hover .need-arrow { transform: translateX(3px); }
-  }
-  .need:not(.is-selected):has(:focus-visible) { border-color: rgb(34 197 94 / 0.35); }
-
-  /* ── Cómo trabajo: los pasos se encienden de a uno (resaltador + número lleno) ── */
-  .step-num, .step-title, .step-line { transition: background-color 400ms ease, color 400ms ease, box-shadow 400ms ease, background-size 700ms ease; }
-  .step-title {
-    padding: 0 0.15em; margin: 0 -0.15em;
-    background-image: linear-gradient(transparent 58%, rgb(34 197 94 / 0.38) 58%, rgb(34 197 94 / 0.38) 92%, transparent 92%);
-    background-repeat: no-repeat; background-size: 0% 100%;
-    -webkit-box-decoration-break: clone; box-decoration-break: clone;
-  }
-  .step.is-on .step-title { background-size: 100% 100%; }
-  .step.is-on .step-num { background: #22c55e; color: #052e16; box-shadow: 0 0 0 6px rgb(34 197 94 / 0.15); }
-  .step.is-on .step-line { background-color: rgb(34 197 94 / 0.6); }
-
-  @media (prefers-reduced-motion: reduce) {
-    .need, .need-icon, .need-btn, .need-arrow, .step-num, .step-title, .step-line { transition: none; }
-    /* Sin animación: los tres quedan resaltados fijos */
-    .step .step-title { background-size: 100% 100%; }
-  }
-</style>
-
-<script>
-  import { irAlContacto } from '../data/contacto.js'
-  // Elegir una tarjeta: se enciende esa y se apagan las demás (tocarla de nuevo la apaga).
-  // "Esto necesito" la elige y además lleva al formulario. "Más info" solo navega.
-  const cards = [...document.querySelectorAll<HTMLElement>('[data-need-card]')]
-  const select = (card: HTMLElement | null) => cards.forEach((c) => {
-    const on = c === card
-    c.classList.toggle('is-selected', on)
-    if (on) c.setAttribute('aria-current', 'true'); else c.removeAttribute('aria-current')
-  })
-  cards.forEach((card) => card.addEventListener('click', (e) => {
-    if ((e.target as HTMLElement).closest('a')) return
-    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-need]')
-    if (btn) { select(card); irAlContacto(btn.dataset.need!); return }
-    select(card.classList.contains('is-selected') ? null : card)
-  }))
-
-  // Cómo trabajo: cuando la lista está en pantalla se enciende 1 → 2 → 3 y vuelve a empezar.
-  // Con "reducir movimiento" no se anima (quedan los tres resaltados por CSS).
-  const steps = [...document.querySelectorAll<HTMLElement>('.steps .step')]
-  if (steps.length && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    let i = -1, timer = 0
-    const tick = () => { i = (i + 1) % steps.length; steps.forEach((s, k) => s.classList.toggle('is-on', k === i)) }
-    new IntersectionObserver(([e]) => {
-      clearInterval(timer)
-      if (e.isIntersecting) { tick(); timer = window.setInterval(tick, 2200) }
-    }, { threshold: 0.4 }).observe(steps[0].parentElement!)
-  }
-</script>

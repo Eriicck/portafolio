@@ -1,0 +1,63 @@
+---
+// "Cómo trabajo": 3 pasos que se encienden solos (1 → 2 → 3) cuando están en pantalla,
+// con un subrayado tipo resaltador. Con "reducir movimiento" quedan los tres resaltados fijos.
+// Se usa en la portada, en /servicios y en cada página de servicio.
+const STEPS = [
+  { n: 1, title: 'Conversamos', desc: 'Me cuentas cómo trabajas hoy y a dónde quieres llegar.' },
+  { n: 2, title: 'Te propongo', desc: 'Algo simple para arrancar o algo completo, según tu momento.' },
+  { n: 3, title: 'Lo construimos y te acompaño', desc: 'Lo dejamos funcionando y no te quedas solo.' },
+]
+---
+<div>
+  <div class="flex items-center gap-5 mb-6 md:mb-8">
+    <h3 class="shrink-0 text-xs font-bold uppercase tracking-[0.3em] text-zinc-500 dark:text-zinc-400">Cómo trabajo</h3>
+    <span class="flex-1 h-px bg-gradient-to-r from-accent/50 via-zinc-300 to-transparent dark:via-zinc-800" aria-hidden="true"></span>
+  </div>
+  <ol class="steps grid grid-cols-1 md:grid-cols-3 gap-5 md:gap-8">
+    {STEPS.map((st, i) => (
+      <li class="step flex gap-4">
+        <span class="step-num w-10 h-10 shrink-0 rounded-full flex items-center justify-center text-sm font-bold border-2 border-accent text-green-700 dark:text-accent">{st.n}</span>
+        <div class="flex-1 min-w-0 pt-1.5">
+          <div class="flex items-center gap-4">
+            <p class="font-semibold text-black dark:text-white"><span class="step-title">{st.title}</span></p>
+            {i < STEPS.length - 1 && <span class="step-line hidden md:block flex-1 h-px bg-zinc-300 dark:bg-zinc-800" aria-hidden="true"></span>}
+          </div>
+          <p class="text-sm leading-relaxed mt-1 text-zinc-600 dark:text-zinc-400">{st.desc}</p>
+        </div>
+      </li>
+    ))}
+  </ol>
+</div>
+
+<style>
+  .step-num, .step-title, .step-line { transition: background-color 400ms ease, color 400ms ease, box-shadow 400ms ease, background-size 700ms ease; }
+  .step-title {
+    padding: 0 0.15em; margin: 0 -0.15em;
+    background-image: linear-gradient(transparent 58%, rgb(34 197 94 / 0.38) 58%, rgb(34 197 94 / 0.38) 92%, transparent 92%);
+    background-repeat: no-repeat; background-size: 0% 100%;
+    -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  }
+  .step.is-on .step-title { background-size: 100% 100%; }
+  .step.is-on .step-num { background: #22c55e; color: #052e16; box-shadow: 0 0 0 6px rgb(34 197 94 / 0.15); }
+  .step.is-on .step-line { background-color: rgb(34 197 94 / 0.6); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .step-num, .step-title, .step-line { transition: none; }
+    .step .step-title { background-size: 100% 100%; }
+  }
+</style>
+
+<script>
+  // Cuando la lista está en pantalla se enciende 1 → 2 → 3 y vuelve a empezar.
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.querySelectorAll<HTMLElement>('.steps').forEach((list) => {
+      const steps = [...list.querySelectorAll<HTMLElement>('.step')]
+      let i = -1, timer = 0
+      const tick = () => { i = (i + 1) % steps.length; steps.forEach((s, k) => s.classList.toggle('is-on', k === i)) }
+      new IntersectionObserver(([e]) => {
+        clearInterval(timer)
+        if (e.isIntersecting) { tick(); timer = window.setInterval(tick, 2200) }
+      }, { threshold: 0.4 }).observe(list)
+    })
+  }
+</script>

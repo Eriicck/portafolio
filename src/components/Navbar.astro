@@ -1,10 +1,13 @@
 ---
 import { ChevronDown, Sun, Moon, Briefcase, User, Layers } from '@lucide/astro'
-import { SERVICES } from '../data/services.js'
+import ServiceIcon from './ServiceIcon.astro'
+import { getServicios, urlServicio } from '../lib/servicios.js'
 import { SITE } from '../data/site.js'
 
 // En el inicio la barra arranca transparente sobre el hero negro: ahí el texto va blanco también en modo claro.
 const startsOverHero = Astro.url.pathname === '/'
+// Servicios del menú: salen de src/content/servicios/ (los mismos de las páginas)
+const servicios = await getServicios()
 ---
 <!-- ESCRITORIO -->
 <header
@@ -21,16 +24,17 @@ const startsOverHero = Astro.url.pathname === '/'
         Servicios <ChevronDown size={13} class="transition-transform group-aria-expanded:rotate-180" />
       </button>
       <div id="services-menu" hidden data-dropdown-panel
-        class="absolute top-full left-1/2 -translate-x-1/2 mt-3 w-64 rounded-2xl border border-black/10 dark:border-white/5 bg-white dark:bg-zinc-900 shadow-2xl p-2">
-        {SERVICES.map((s) => (
-          <a href={`/services/${s.slug}`} class="flex items-start gap-3 p-3 rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-800/50 transition-colors">
-            <span class="w-1.5 h-1.5 rounded-full mt-1.5 shrink-0" style={`background:${s.accent}`}></span>
+        class="absolute top-full left-1/2 -translate-x-1/2 mt-3 w-80 rounded-2xl border border-black/10 dark:border-white/5 bg-white dark:bg-zinc-900 shadow-2xl p-2">
+        {servicios.map((s) => (
+          <a href={urlServicio(s)} class="flex items-start gap-3 p-3 rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-800/50 transition-colors">
+            <span class="w-8 h-8 shrink-0 rounded-lg flex items-center justify-center bg-accent/10 text-green-700 dark:text-accent"><ServiceIcon name={s.data.icon} size={16} /></span>
             <span>
-              <span class="block text-xs font-bold text-zinc-950 dark:text-white">{s.name}</span>
-              <span class="block text-xs text-zinc-500 dark:text-zinc-400">{s.menuSub}</span>
+              <span class="block text-sm font-semibold text-zinc-950 dark:text-white">{s.data.name}</span>
+              <span class="block text-xs text-zinc-500 dark:text-zinc-400">{s.data.menuSub}</span>
             </span>
           </a>
         ))}
+        <a href="/servicios" class="block mt-1 px-3 py-2.5 rounded-xl text-sm font-semibold text-green-700 dark:text-accent hover:bg-zinc-100 dark:hover:bg-zinc-800/50">Ver todos los servicios →</a>
       </div>
     </div>
     <a href="/#perfil" data-spy="perfil" class="nav-spy text-sm font-medium text-zinc-950 dark:text-white hover:text-accent group-data-over-hero/header:text-white group-data-over-hero/header:hover:text-accent transition-colors">Perfil</a>
@@ -73,15 +77,16 @@ const startsOverHero = Astro.url.pathname === '/'
 <div id="mobile-services" hidden class="md:hidden">
   <div class="fixed inset-0 z-40 backdrop-blur-sm bg-black/60" data-mobile-services-close></div>
   <div class="fixed bottom-16 inset-x-4 z-50 rounded-2xl border border-black/10 dark:border-white/5 bg-white dark:bg-zinc-900 overflow-hidden shadow-2xl">
-    {SERVICES.map((s) => (
-      <a href={`/services/${s.slug}`} class="flex items-start gap-4 px-5 py-4 border-b last:border-b-0 border-black/10 dark:border-white/5">
-        <span class="w-2 h-2 rounded-full mt-1.5 shrink-0" style={`background:${s.accent}`}></span>
+    {servicios.map((s) => (
+      <a href={urlServicio(s)} class="flex items-start gap-4 px-5 py-4 border-b border-black/10 dark:border-white/5">
+        <span class="w-8 h-8 shrink-0 rounded-lg flex items-center justify-center bg-accent/10 text-green-700 dark:text-accent"><ServiceIcon name={s.data.icon} size={16} /></span>
         <span>
-          <span class="block text-sm font-bold text-zinc-950 dark:text-white">{s.name}</span>
-          <span class="block text-xs mt-0.5 text-zinc-500 dark:text-zinc-400">{s.menuSub}</span>
+          <span class="block text-sm font-bold text-zinc-950 dark:text-white">{s.data.name}</span>
+          <span class="block text-xs mt-0.5 text-zinc-500 dark:text-zinc-400">{s.data.menuSub}</span>
         </span>
       </a>
     ))}
+    <a href="/servicios" class="block px-5 py-4 text-sm font-semibold text-green-700 dark:text-accent">Ver todos los servicios →</a>
   </div>
 </div>
 

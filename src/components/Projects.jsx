@@ -109,8 +109,10 @@ const pill = (active) => active
   ? 'bg-black text-white border-black dark:bg-white dark:text-black dark:border-white'
   : 'border-zinc-300 text-zinc-600 hover:border-zinc-500 dark:border-zinc-700 dark:text-zinc-400 dark:hover:border-zinc-500'
 
-export default function Projects() {
-  const [filter, setFilter] = useState('all')
+// Sin props: la sección "Proyectos" de la portada, con filtros.
+// Con `cat`: solo los proyectos de esa categoría, sin filtros (se usa como "Ejemplos reales" en cada servicio).
+export default function Projects({ cat = null, title = 'Proyectos', subtitle = 'Trabajos reales y demos que puedes probar ahora.' }) {
+  const [filter, setFilter] = useState(cat ?? 'all')
   const [video, setVideo] = useState(null)
   const [shown, setShown] = useState(STEP)
 
@@ -124,18 +126,18 @@ export default function Projects() {
     <>
       <Reveal className="mb-8 md:mb-10 flex flex-col gap-5">
         <div>
-          <h2 className="font-display text-section font-bold mb-2 text-black dark:text-white">Proyectos</h2>
-          <p className="text-lead text-zinc-600 dark:text-zinc-400">Trabajos reales y demos que puedes probar ahora.</p>
+          <h2 className="font-display text-section font-bold mb-2 text-black dark:text-white">{title}</h2>
+          <p className="text-lead text-zinc-600 dark:text-zinc-400">{subtitle}</p>
         </div>
-        {/* En el celu los filtros se acomodan en varias líneas: nada se desliza de costado */}
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Filtrar por categoría">
+        {/* En el celular los filtros se acomodan en varias líneas: nada se desliza de costado */}
+        {!cat && <div className="flex flex-wrap gap-2" role="group" aria-label="Filtrar por categoría">
           {CATEGORIES.map((c) => (
             <button key={c.id} onClick={() => choose(c.id)} aria-pressed={filter === c.id}
               className={`px-3.5 py-1.5 rounded-full text-sm font-medium border transition-colors ${pill(filter === c.id)}`}>
               {c.label}
             </button>
           ))}
-        </div>
+        </div>}
       </Reveal>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6">
