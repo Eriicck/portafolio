@@ -1,9 +1,11 @@
-// Proyectos del catálogo. Para sumar uno nuevo, agregá un objeto a la lista.
+// Proyectos del catálogo. Para sumar uno nuevo, agrega un objeto a la lista.
 // `cat` tiene que ser uno de los `id` de CATEGORIES.
 // `img`: captura guardada en public/proyectos/ (ej. '/proyectos/glam.jpg'). Sin `img` se muestra un ícono.
-// `url`: demo pública → botón "Ver demo".
+// `url`: dirección pública → botón "Ver demo" (o "Ver sitio" si tiene `real: true`).
+// `real: true`: proyecto de un cliente real, no una demo ("Ver sitio" / "Sistema privado").
+// `panel`: captura del panel de administración → la tarjeta muestra pestañas "Sitio / Panel".
 // `video`: video explicativo guardado en public/videos/ (ej. '/videos/jm-pos.mp4') → botón "Ver video".
-// `privado: true`: sistema con usuario y contraseña. Sin video, muestra "Demo privada".
+// `privado: true`: sistema con usuario y contraseña. Sin video, muestra "Demo privada" (o "Sistema privado").
 // "Quiero algo así" siempre aparece: lleva al formulario con el nombre del proyecto cargado.
 // `oculto: true`: no se muestra (ej. en desarrollo). Reaparece solo cuando tenga `url` o `video`.
 
@@ -18,22 +20,22 @@ export const CATEGORIES = [
 // El orden de la lista es el orden en que se muestran (los primeros, arriba).
 const TODOS = [
   {
-    id: 14, title: 'JM Distribuidora — Tienda Web', cat: 'ecommerce', status: 'E-commerce',
+    id: 14, title: 'JM Distribuidora — Tienda Web', cat: 'ecommerce', status: 'Cliente real', real: true,
     url: 'https://distribuidora-jm.com', img: '/proyectos/jm-web.jpg',
     desc: 'Tienda mayorista conectada en vivo al sistema de gestión.',
     details: 'Catálogo mayorista de más de 500 productos con precios y stock tomados en vivo del sistema JM. Carrito con compra mínima y descuento online configurables, pedido por WhatsApp a la vendedora de cada local, PDF del pedido, favoritos, panel de administración y app instalable (PWA). Tarjetas para compartir cada producto por WhatsApp y sitemap generado en vivo.',
     stack: 'React + Vite + Tailwind. API propia del sistema JM y Edge Functions de Netlify para SEO y vistas previas.',
   },
   {
-    id: 15, title: 'Sistema JM — Ventas y gestión', cat: 'systems', status: 'En producción',
-    url: '', privado: true, video: '', img: '/proyectos/jm-pos.jpg',
+    id: 15, title: 'Sistema JM — Ventas y gestión', cat: 'systems', status: 'Sistema en uso', real: true,
+    url: '', privado: true, video: '', img: '/proyectos/jm-pos-panel.jpg',
     desc: 'Sistema de ventas para una distribuidora con depósito y 4 locales.',
     details: 'En uso todos los días: ventas y caja con cierres, stock por sucursal con presentaciones (bulto/docena), transferencias entre locales, cuentas por cobrar, tesorería, proveedores y escáner de códigos con la cámara del celular. Los pedidos de la tienda web entran directo a la caja de cada local: se cobran con un clic, se imprimen en ticket o A4 y se comparten con un enlace con fotos. Permisos por rol.',
     stack: 'React + Vite + Tailwind. Backend Node/Express con PostgreSQL en servidor propio (VPS).',
   },
   {
     id: 8, title: 'COT — Citas Médicas', cat: 'systems', status: 'SaaS',
-    url: 'https://consultorios-c770d.web.app', img: '/proyectos/cot.jpg',
+    url: 'https://consultorios-c770d.web.app', img: '/proyectos/cot.jpg', panel: '/proyectos/cot-panel.jpg',
     desc: 'Citas en línea + panel interno para consultorio médico.',
     details: 'Web de citas en 3 pasos (profesional y seguro médico, día y horario, datos) con enlace para cancelar o cambiar la cita. Panel interno tipo CRM: agenda del día, calendario semana/mes, recordatorios por WhatsApp, ficha del paciente con historia clínica y descargas a Excel/PDF. App instalable (PWA) y modo oscuro.',
     stack: 'Astro + React + TypeScript + Firebase. Reglas de seguridad por rol con pruebas automáticas y publicación continua con GitHub Actions.',
@@ -54,7 +56,7 @@ const TODOS = [
   },
   {
     id: 19, title: 'El Reino del Bebé', cat: 'ecommerce', status: 'E-commerce',
-    url: '', img: '/proyectos/reino-bebe.jpg',
+    url: 'https://reinodelbebeweb.netlify.app/', img: '/proyectos/reino-bebe.jpg',
     desc: 'Catálogo con precios y carrito para una tienda de artículos de bebé.',
     details: 'Catálogo por categorías (cochecitos, cunas, pañales, indumentaria) con una página por producto, cantidades y recomendados. El carrito arma el pedido completo y lo envía al comercio. Sin base de datos: rápido y económico de mantener.',
     stack: 'Astro. Productos y precios en un solo archivo, editable sin tocar el diseño.',
@@ -96,7 +98,7 @@ const TODOS = [
   },
   {
     id: 3, title: 'Street Cult', cat: 'ecommerce', status: 'E-commerce',
-    url: 'https://ropaaweb.netlify.app', img: '/proyectos/street-cult.jpg',
+    url: 'https://ropaaweb.netlify.app', img: '/proyectos/street-cult.jpg', panel: '/proyectos/street-cult-panel.jpg',
     desc: 'Tienda de indumentaria urbana con carrito a WhatsApp.',
     details: 'Tienda online de ropa con catálogo visual por categorías (Hombres, Mujer, Niños, Accesorios), carrito inteligente que envía el pedido completo por WhatsApp.',
     stack: 'React + Tailwind + Firebase. Integración directa a WhatsApp Business.',

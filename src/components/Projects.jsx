@@ -49,26 +49,50 @@ function VideoModal({ p, onClose }) {
 
 const btn = 'flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 whitespace-nowrap rounded-xl text-sm font-semibold transition-colors'
 
+// Pestañas "Sitio / Panel": muestran la web pública o lo que ve el dueño en su panel de administración
+function Vistas({ vista, setVista, className = '' }) {
+  const tab = (id, label) => (
+    <button type="button" onClick={(e) => { e.stopPropagation(); setVista(id) }} aria-pressed={vista === id}
+      className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-colors ${vista === id
+        ? 'bg-white text-zinc-900 shadow-sm dark:bg-zinc-100'
+        : 'text-zinc-200 hover:text-white'}`}>
+      {label}
+    </button>
+  )
+  return (
+    <div role="group" aria-label="Elegir vista" className={`gap-0.5 p-0.5 rounded-lg backdrop-blur-sm bg-zinc-950/70 ${className}`}>
+      {tab('sitio', 'Sitio')}{tab('panel', 'Panel')}
+    </div>
+  )
+}
+
 function Card({ p, onVideo }) {
   const Icon = CAT_ICON[p.cat] ?? Bot
+  const [vista, setVista] = useState('sitio')
+  const enPanel = p.panel && vista === 'panel'
+  const imgSrc = enPanel ? p.panel : p.img
+  const imgAlt = enPanel ? `Panel de administración de ${p.title}` : `Captura de ${p.title}`
   return (
     <article className="h-full flex flex-col rounded-2xl border overflow-hidden bg-white border-zinc-200 dark:bg-zinc-900 dark:border-zinc-800">
       {/* Celu: foto chica al costado (formato lista). Desde tablet: captura grande arriba. */}
       <div className="flex gap-4 p-4 sm:block sm:p-0">
         <div className="relative w-28 shrink-0 aspect-[4/3] rounded-lg sm:w-full sm:aspect-[16/9] sm:rounded-none overflow-hidden bg-zinc-100 dark:bg-zinc-800">
           {p.img ? (
-            <img src={p.img} alt={`Captura de ${p.title}`} width={800} height={450} loading="lazy" decoding="async"
-              className="w-full h-full object-cover object-top" />
+            <img key={imgSrc} src={imgSrc} alt={imgAlt} width={800} height={450} loading="lazy" decoding="async"
+              className="w-full h-full object-cover object-top animate-[fadeImg_250ms_ease-out]" />
           ) : (
             <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-zinc-100 to-zinc-200 dark:from-zinc-800 dark:to-zinc-900" aria-hidden="true">
               <Icon className="w-8 h-8 sm:w-14 sm:h-14 text-green-600 dark:text-green-500" strokeWidth={1.2} />
             </div>
           )}
           <span className="hidden sm:inline absolute top-3 left-3 text-xs font-semibold px-2 py-0.5 rounded-md backdrop-blur-sm bg-white/85 text-zinc-700 dark:bg-zinc-950/80 dark:text-zinc-200">{p.status}</span>
+          {p.panel && <Vistas vista={vista} setVista={setVista} className="hidden sm:inline-flex absolute bottom-3 left-3" />}
         </div>
         <div className="min-w-0 sm:px-5 sm:pt-5">
           <h3 className="font-display text-base sm:text-lg font-semibold leading-snug mb-1 text-black dark:text-white">{p.title}</h3>
           <p className="text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">{p.desc}</p>
+          {/* En el celular la foto es chica: las pestañas van debajo del texto */}
+          {p.panel && <Vistas vista={vista} setVista={setVista} className="inline-flex sm:hidden mt-2" />}
         </div>
       </div>
 
@@ -81,9 +105,9 @@ function Card({ p, onVideo }) {
 
         <div className="mt-auto flex gap-2">
           {p.url ? (
-            <a href={p.url} target="_blank" rel="noopener noreferrer" aria-label={`Ver demo de ${p.title}`}
+            <a href={p.url} target="_blank" rel="noopener noreferrer" aria-label={`${p.real ? 'Ver sitio' : 'Ver demo'} de ${p.title}`}
               className={`${btn} bg-black text-white hover:bg-zinc-800 dark:bg-white dark:text-black dark:hover:bg-zinc-200`}>
-              Ver demo <ExternalLink size={14} aria-hidden="true" />
+              {p.real ? 'Ver sitio' : 'Ver demo'} <ExternalLink size={14} aria-hidden="true" />
             </a>
           ) : p.video ? (
             <button type="button" onClick={() => onVideo(p)} aria-label={`Ver video de ${p.title}`}
@@ -92,7 +116,7 @@ function Card({ p, onVideo }) {
             </button>
           ) : p.privado ? (
             <span className={`${btn} cursor-default bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400`} title="Sistema con usuario y contraseña">
-              <Lock size={14} aria-hidden="true" /> Demo privada
+              <Lock size={14} aria-hidden="true" /> {p.real ? 'Sistema privado' : 'Demo privada'}
             </span>
           ) : null}
           <button type="button" onClick={() => irAlContacto(p.title)} aria-label={`Consultar por un proyecto como ${p.title}`}
