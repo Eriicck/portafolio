@@ -63,7 +63,7 @@ const TODOS = [
   },
   {
     id: 20, title: 'La Purita — Fábrica de Mozzarella', cat: 'web', status: 'Web',
-    url: '', img: '/proyectos/la-purita.jpg',
+    url: 'https://fabricalapurita.netlify.app', img: '/proyectos/la-purita.jpg',
     desc: 'Web para una fábrica de mozzarella que vende a comercios.',
     details: 'Todo empuja a hacer el pedido: productos y presentaciones, calidad, usos, zonas de reparto y preguntas frecuentes. Formulario que arma el pedido listo para enviar y botón de contacto siempre visible.',
     stack: 'Astro + JavaScript ligero. Pensada para cargar rápido en el celular.',
