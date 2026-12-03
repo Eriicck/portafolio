@@ -47,15 +47,19 @@ function VideoModal({ p, onClose }) {
   )
 }
 
-const btn = 'flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 whitespace-nowrap rounded-xl text-sm font-semibold transition-colors'
+const btn = 'flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-2.5 whitespace-nowrap rounded-xl text-sm font-semibold border transition-colors'
+// Botones suaves: fondo apenas visible y borde fino, para que no compitan con la foto y el título
+const btnVer = 'bg-zinc-100 border-zinc-200 text-zinc-800 hover:bg-zinc-200 dark:bg-white/[0.06] dark:border-white/10 dark:text-zinc-100 dark:hover:bg-white/[0.12]'
+const btnQuiero = 'border-green-600/30 text-green-700 hover:bg-green-500/10 dark:border-green-500/25 dark:text-green-400 dark:hover:bg-green-500/10'
+const btnPrivado = 'cursor-default border-transparent bg-zinc-100 text-zinc-500 dark:bg-white/[0.04] dark:text-zinc-500'
 
 // Pestañas "Sitio / Panel": muestran la web pública o lo que ve el dueño en su panel de administración
 function Vistas({ vista, setVista, className = '' }) {
   const tab = (id, label) => (
     <button type="button" onClick={(e) => { e.stopPropagation(); setVista(id) }} aria-pressed={vista === id}
       className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-colors ${vista === id
-        ? 'bg-white text-zinc-900 shadow-sm dark:bg-zinc-100'
-        : 'text-zinc-200 hover:text-white'}`}>
+        ? 'bg-white/20 text-white'
+        : 'text-zinc-400 hover:text-white'}`}>
       {label}
     </button>
   )
@@ -106,21 +110,21 @@ function Card({ p, onVideo }) {
         <div className="mt-auto flex gap-2">
           {p.url ? (
             <a href={p.url} target="_blank" rel="noopener noreferrer" aria-label={`${p.real ? 'Ver sitio' : 'Ver demo'} de ${p.title}`}
-              className={`${btn} bg-black text-white hover:bg-zinc-800 dark:bg-white dark:text-black dark:hover:bg-zinc-200`}>
+              className={`${btn} ${btnVer}`}>
               {p.real ? 'Ver sitio' : 'Ver demo'} <ExternalLink size={14} aria-hidden="true" />
             </a>
           ) : p.video ? (
             <button type="button" onClick={() => onVideo(p)} aria-label={`Ver video de ${p.title}`}
-              className={`${btn} bg-black text-white hover:bg-zinc-800 dark:bg-white dark:text-black dark:hover:bg-zinc-200`}>
+              className={`${btn} ${btnVer}`}>
               <Play size={14} aria-hidden="true" /> Ver video
             </button>
           ) : p.privado ? (
-            <span className={`${btn} cursor-default bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400`} title="Sistema con usuario y contraseña">
+            <span className={`${btn} ${btnPrivado}`} title="Sistema con usuario y contraseña">
               <Lock size={14} aria-hidden="true" /> {p.real ? 'Sistema privado' : 'Demo privada'}
             </span>
           ) : null}
           <button type="button" onClick={() => irAlContacto(p.title)} aria-label={`Consultar por un proyecto como ${p.title}`}
-            className={`${btn} border border-green-600/40 text-green-700 hover:bg-green-500/10 dark:border-green-500/40 dark:text-green-400`}>
+            className={`${btn} ${btnQuiero}`}>
             Quiero algo así <ArrowRight size={14} aria-hidden="true" />
           </button>
         </div>

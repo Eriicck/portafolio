@@ -1,5 +1,5 @@
 ---
-import { ChevronDown, Sun, Moon, Briefcase, User, Layers } from '@lucide/astro'
+import { ChevronDown, Sun, Moon, Briefcase, User, Layers, MessageSquare } from '@lucide/astro'
 import ServiceIcon from './ServiceIcon.astro'
 import { getServicios, urlServicio } from '../lib/servicios.js'
 import { SITE } from '../data/site.js'
@@ -8,6 +8,8 @@ import { SITE } from '../data/site.js'
 const startsOverHero = Astro.url.pathname === '/'
 // Servicios del menú: salen de src/content/servicios/ (los mismos de las páginas)
 const servicios = await getServicios()
+// La portada y las páginas de servicio tienen su propio formulario: "Contacto" baja al de esa página
+const contactoHref = (Astro.url.pathname === '/' || Astro.url.pathname.startsWith('/servicios')) ? '#contacto' : '/#contacto'
 ---
 <!-- ESCRITORIO -->
 <header
@@ -39,7 +41,7 @@ const servicios = await getServicios()
     </div>
     <a href="/#perfil" data-spy="perfil" class="nav-spy text-sm font-medium text-zinc-950 dark:text-white hover:text-accent group-data-over-hero/header:text-white group-data-over-hero/header:hover:text-accent transition-colors">Perfil</a>
     <a href="/#proyectos" data-spy="proyectos" class="nav-spy text-sm font-medium text-zinc-950 dark:text-white hover:text-accent group-data-over-hero/header:text-white group-data-over-hero/header:hover:text-accent transition-colors">Proyectos</a>
-    <a href="/#contacto" data-spy="contacto" class="nav-spy text-sm font-medium text-zinc-950 dark:text-white hover:text-accent group-data-over-hero/header:text-white group-data-over-hero/header:hover:text-accent transition-colors">Contacto</a>
+    <a href={contactoHref} data-spy="contacto" class="nav-spy text-sm font-medium text-zinc-950 dark:text-white hover:text-accent group-data-over-hero/header:text-white group-data-over-hero/header:hover:text-accent transition-colors">Contacto</a>
     <button type="button" data-theme-toggle aria-label="Cambiar tema"
       class="w-9 h-9 rounded-full flex items-center justify-center transition-transform hover:scale-110 bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-yellow-400">
       <Sun size={15} class="hidden dark:block" />
@@ -48,10 +50,15 @@ const servicios = await getServicios()
   </nav>
 </header>
 
-<!-- CELULAR: arriba -->
+<!-- CELULAR: arriba (nombre y cambio de tema) -->
 <header id="mobile-header"
-  class="site-header fixed top-0 inset-x-0 z-50 flex md:hidden items-center px-5 h-14 border-b border-black/10 dark:border-white/5 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-lg">
+  class="site-header fixed top-0 inset-x-0 z-50 flex md:hidden items-center justify-between px-5 h-14 border-b border-black/10 dark:border-white/5 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-lg">
   <a href="/" class="font-display font-bold text-base text-zinc-950 dark:text-white">{SITE.short}</a>
+  <button type="button" data-theme-toggle aria-label="Cambiar tema"
+    class="w-9 h-9 rounded-full flex items-center justify-center bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-yellow-400">
+    <Sun size={16} class="hidden dark:block" />
+    <Moon size={16} class="dark:hidden" />
+  </button>
 </header>
 
 <!-- CELULAR: barra inferior -->
@@ -64,13 +71,12 @@ const servicios = await getServicios()
     <User size={20} stroke-width={1.5} /><span class="text-xs font-medium">Perfil</span>
   </a>
   <a href="/#proyectos" data-spy="proyectos" class="flex flex-col items-center gap-1 data-active:text-accent">
-    <Layers size={20} stroke-width={1.5} /><span class="text-xs font-medium">Catálogo</span>
+    <Layers size={20} stroke-width={1.5} /><span class="text-xs font-medium">Proyectos</span>
   </a>
-  <button type="button" data-theme-toggle class="flex flex-col items-center gap-1 dark:text-yellow-400">
-    <Sun size={20} stroke-width={1.5} class="hidden dark:block" />
-    <Moon size={20} stroke-width={1.5} class="dark:hidden" />
-    <span class="text-xs font-medium"><span class="hidden dark:inline">Claro</span><span class="dark:hidden">Oscuro</span></span>
-  </button>
+  <!-- Contacto: el objetivo del sitio, siempre a un toque -->
+  <a href={contactoHref} data-spy="contacto" class="flex flex-col items-center gap-1 font-semibold text-zinc-900 dark:text-white data-active:text-accent">
+    <MessageSquare size={20} stroke-width={1.75} /><span class="text-xs">Contacto</span>
+  </a>
 </nav>
 
 <!-- CELULAR: menú de servicios -->

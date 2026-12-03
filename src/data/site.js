@@ -2,8 +2,8 @@ export const SITE = {
   name: 'Erick Contreras',
   short: 'Erick C.',
   url: 'https://erickcontreras.netlify.app',
-  title: 'Erick Contreras — Fullstack Developer & Analista de Sistemas',
-  description: 'Desarrollador fullstack y analista de sistemas especializado en e-commerce, SaaS y automatización con IA. Disponible para freelance y full time.',
+  title: 'Erick Contreras — Tiendas online y sistemas para comercios',
+  description: 'Creo tiendas online, páginas web, sistemas de gestión y automatizaciones a medida para comercios. Rápidos, fáciles de usar y pensados para vender más.',
   ogDescription: 'Desarrollo a medida — e-commerce, sistemas de gestión y automatización IA para negocios que quieren crecer.',
   ogImage: '/og.jpg', // 1200x630, se genera a partir de src/assets/perfil.jpg
 }

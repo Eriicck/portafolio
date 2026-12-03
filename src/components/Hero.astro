@@ -15,6 +15,11 @@ import { ChevronDown } from '@lucide/astro'
     <p class="hero-in [animation-delay:200ms] shine-text font-serif italic text-lead max-w-xl mx-auto">
       Tiendas online, sistemas de gestión y automatizaciones para comercios que quieren vender más y trabajar menos.
     </p>
+    <!-- Invitación discreta (no es un botón): lleva al formulario -->
+    <a href="#contacto"
+      class="hero-in [animation-delay:300ms] group inline-flex items-center gap-1.5 mt-8 text-sm sm:text-base font-medium text-zinc-300 underline decoration-white/25 underline-offset-[6px] transition-colors hover:text-white hover:decoration-accent">
+      Cuéntame qué necesitas <span aria-hidden="true" class="transition-transform group-hover:translate-x-1">→</span>
+    </a>
   </div>
   <a href="#work" aria-label="Bajar" class="hidden md:block absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce text-zinc-500">
     <ChevronDown size={28} />
