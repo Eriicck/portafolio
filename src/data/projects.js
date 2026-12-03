@@ -41,6 +41,13 @@ const TODOS = [
     stack: 'Astro + React + TypeScript + Firebase. Reglas de seguridad por rol con pruebas automáticas y publicación continua con GitHub Actions.',
   },
   {
+    id: 21, title: 'Isa & Sofi HOME', cat: 'ecommerce', status: 'E-commerce',
+    url: 'https://isasofihome.netlify.app', img: '/proyectos/isa-sofi-home.jpg',
+    desc: 'Tienda online de decoración para el hogar, con pago con tarjeta.',
+    details: 'Catálogo de decoración por categorías (velas, textiles, cuadros, jarrones, espejos, iluminación), buscador, carrito y compra con Mercado Pago o pedido por WhatsApp. Panel de administración para productos, fotos, precios y pedidos, con carga de productos desde Excel. Envíos a todo el país.',
+    stack: 'Next.js + TypeScript + Tailwind. Supabase (base de datos, login y fotos) y Mercado Pago. Compra probada de punta a punta con tests automáticos.',
+  },
+  {
     id: 17, title: 'Libersoft', cat: 'systems', status: 'SaaS',
     url: '', privado: true, video: '', img: '',
     desc: 'Sistema de gestión para comercios, listo para varias empresas.',
