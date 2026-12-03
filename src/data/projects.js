@@ -98,10 +98,10 @@ const TODOS = [
   },
   {
     id: 2, title: 'Mayorista Online', cat: 'ecommerce', status: 'E-commerce',
-    url: 'https://mayoristaweb.netlify.app', img: '/proyectos/mayorista.jpg',
-    desc: 'Plataforma mayorista con catálogo y gestión de stock.',
-    details: 'Sistema de ventas mayoristas con catálogo completo, carrito con envío a WhatsApp, panel de administración con carga masiva por Excel.',
-    stack: 'React + Firebase. Admin dashboard con Excel bulk import y control multiusuario.',
+    url: 'https://mayoristaweb.netlify.app', img: '/proyectos/mayorista.jpg', panel: '/proyectos/mayorista-panel.jpg',
+    desc: 'Tienda mayorista por caja cerrada con pedidos por WhatsApp.',
+    details: 'Cada producto se compra de tres formas: retiro en el local, envío por bulto o por pallet, con control de stock. Carrito y pedido en 4 pasos que llega por WhatsApp con el detalle y el total. Panel de administración con resumen de stock, productos, banners y carga desde Excel con vista previa y errores por fila. El panel de la demo se puede probar: los datos de acceso están en la pantalla de ingreso.',
+    stack: 'Astro + React + TypeScript + Tailwind. Pruebas automáticas de precios, pedidos e importación.',
   },
   {
     id: 3, title: 'Street Cult', cat: 'ecommerce', status: 'E-commerce',
